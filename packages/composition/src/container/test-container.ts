@@ -45,6 +45,7 @@ import {
   type ActivityReplayReader,
   type AnalyticsProjector,
   type AssistantModel,
+  AssistantModelResolver,
   Authorizer,
   type CacheStore,
   type CapabilityInvalidator,
@@ -98,6 +99,8 @@ export interface TestPorts {
   readonly activity: ActivityLogger;
   readonly activityReplay: ActivityReplayReader;
   readonly assistantModel: AssistantModel;
+  // Off by default, as provider `none` is: a spec that wants answers passes `fake` limits.
+  readonly assistantModels: AssistantModelResolver;
   readonly relayedActivity: RelayedActivityStore;
   // Present even though the real container leaves them absent: a test has no opinion
   // about the deployment, and a consumer spec needs both sides.
@@ -174,6 +177,14 @@ export class TestContainer {
       activity: overrides.activity ?? new RecordingActivityLogger(),
       activityReplay: overrides.activityReplay ?? new InMemoryActivityReplayReader(),
       assistantModel: overrides.assistantModel ?? new ScriptedAssistantModel(),
+      assistantModels:
+        overrides.assistantModels ??
+        AssistantModelResolver.fixed({
+          model: overrides.assistantModel ?? null,
+          maxOutputTokens: 1_024,
+          orgDailyTokens: 0,
+          activePerUser: 2,
+        }),
       relayedActivity: overrides.relayedActivity ?? new RecordingRelayedActivityStore(),
       analyticsProjector: overrides.analyticsProjector ?? new InMemoryAnalyticsProjector(),
       cache: overrides.cache ?? new InMemoryCacheStore(),

@@ -9,6 +9,7 @@ export {
   ActivityReplayReader,
   AddConversationMemberUseCase,
   AdjustEntitlementUseCase,
+  AiSearchModeResolver,
   AnalyticsProjector,
   type ArchivedObject,
   type ArchivedPartition,
@@ -16,6 +17,7 @@ export {
   AssistantBudget,
   type AssistantDelta,
   AssistantModel,
+  AssistantModelResolver,
   type AssistantRequest,
   AssistantRetrieval,
   AssistantUsageProjector,
@@ -56,6 +58,7 @@ export {
   DeliverNotificationUseCase,
   DenyAccountPermissionUseCase,
   DenyPermissionOverrideUseCase,
+  type DeploymentSettings,
   DocAccess,
   DocCache,
   DocFeaturePolicy,
@@ -100,6 +103,7 @@ export {
   GetNotificationPreferencesUseCase,
   GetOrganizationEntitlementUseCase,
   GetPlatformPolicyUseCase,
+  GetPlatformSettingsUseCase,
   GetPushKeyUseCase,
   GetWidgetPreferencesUseCase,
   GetWorkerFleetUseCase,
@@ -179,6 +183,7 @@ export {
   type PlatformPolicyRecord,
   PlatformPolicyRepository,
   PlatformReader,
+  PlatformSettingsResolver,
   type PlatformStatus,
   PresenceReader,
   type PresignedPost,
@@ -229,7 +234,9 @@ export {
   RequestAttachmentUploadUseCase,
   type RequestHeaders,
   ResendInvitationUseCase,
+  ResetPlatformSettingsUseCase,
   ResetWorkerProcessUseCase,
+  type ResolvedAssistant,
   type ResolvedSession,
   RestoreDocRevisionUseCase,
   type RestoredMonth,
@@ -248,6 +255,7 @@ export {
   SaveDocPageUseCase,
   SaveMailSettingsUseCase,
   SavePlanUseCase,
+  SavePlatformSettingsUseCase,
   SaveQueueAutoscaleUseCase,
   SearchDocsUseCase,
   SearchDocumentsUseCase,
@@ -348,13 +356,14 @@ export {
 } from "@loadbearing/content";
 
 // ── @loadbearing/contracts ─────────────────────────────────────────────
-// Only the branded ids two port signatures name, without which `test-container.ts`
-// cannot override them.
+// Branded ids port signatures name, and the provider unions `ProviderFactory` switches on.
 export type {
   ActivityAction,
+  AssistantProviderName,
   DomainEvent,
   DomainEventInput,
   DomainEventName,
+  EmbeddingProviderName,
   GoalId,
   MailTemplateKey,
   MailTemplateParams,
@@ -430,6 +439,7 @@ export {
   PgPersonalOrganizationEnroller,
   PgPlatformPolicyRepository,
   PgPlatformReader,
+  PgPlatformSettingsRepository,
   PgProjectionPolicyRepository,
   PgPushSubscriptionRepository,
   PgRetentionPolicyRepository,

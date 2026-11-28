@@ -61,8 +61,9 @@ reach `dist/index.js`, but ESM tree-shaking keeps them out of `apps/web`'s bundl
 | `queue` | `QueuePublisher` | `BullMqQueuePublisher` | one line |
 | `vectors` | `VectorStore` | `PgVectorStore` | one line — pgvector → Qdrant |
 | `analytics.activity` | `GetActivityTrendUseCase` over `AnalyticsReader` | `ClickHouseAnalyticsReader`, or `null` without `CLICKHOUSE_URL` | the reader is the swap |
-| `assistantModel` | `AssistantModel`, behind `hasAssistant` | `OpenAiAssistantModel` (OpenAI, OpenRouter), `GeminiAssistantModel`, `CannedAssistantModel` | `ASSISTANT_PROVIDER`; `none` builds none |
-| `searchMode` | `SearchMode` | lexical, or semantic over `OpenAiEmbeddingProvider` / `GeminiEmbeddingProvider` | `EMBEDDING_PROVIDER`; a new vendor is one `case` |
+| `assistantModels` | `AssistantModelResolver` | `ProviderAssistantModelResolver` over `OpenAiAssistantModel` (OpenAI, OpenRouter), `GeminiAssistantModel`, `CannedAssistantModel` | `ASSISTANT_PROVIDER` or the Settings page; `none` resolves no model |
+| `searchModes` | `AiSearchModeResolver` | `ProviderSearchModeResolver`: lexical, or semantic over `OpenAiEmbeddingProvider` / `GeminiEmbeddingProvider` | `EMBEDDING_PROVIDER` or the Settings page; a new vendor is one `case` in `ProviderFactory` |
+| `platformSettings` | `PlatformSettingsResolver` | — | concrete on purpose; `.env` with the Settings page's rows over it ([settings](reference/settings.md)) |
 | `sessions` | `SessionResolver` | `BetterAuthSessionResolver` | one line |
 | `activity` | `ActivityLogger` | `PgActivityLogger` | one line |
 | `unitOfWork` | `UnitOfWork` | `PgUnitOfWork` | one line |
