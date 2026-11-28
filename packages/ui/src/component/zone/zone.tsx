@@ -1,3 +1,5 @@
+"use client";
+
 import type { ReactNode } from "../../import.js";
 
 export interface ZoneItem {

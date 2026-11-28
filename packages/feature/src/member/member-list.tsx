@@ -1,3 +1,5 @@
+"use client";
+
 import { useCapabilities, useSession } from "../auth/index.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";

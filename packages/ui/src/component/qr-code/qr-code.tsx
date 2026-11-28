@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "../../class-name/index.js";
 import { encode, useMemo } from "../../import.js";
 

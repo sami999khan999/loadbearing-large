@@ -1,3 +1,5 @@
+"use client";
+
 import { useSession } from "../auth/index.js";
 import { useMemo, type WidgetKey, WidgetRegistry, type WidgetVisibility } from "../import.js";
 import { widgetFacts } from "./widget-facts.js";

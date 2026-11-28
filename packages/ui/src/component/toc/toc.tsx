@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "../../class-name/index.js";
 import { useEffect, useState } from "../../import.js";
 import { Icon } from "../icon/index.js";

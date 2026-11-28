@@ -1,3 +1,5 @@
+"use client";
+
 import type { InlineWidgetKey, ReactNode } from "../import.js";
 import { useWidgetVisibility } from "./use-widget-visibility.js";
 

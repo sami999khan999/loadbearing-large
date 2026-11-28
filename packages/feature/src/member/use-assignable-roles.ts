@@ -1,3 +1,5 @@
+"use client";
+
 import { useCapabilities } from "../auth/index.js";
 import {
   type PermissionKey,

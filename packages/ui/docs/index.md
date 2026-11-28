@@ -15,7 +15,7 @@ Two mechanical rules:
 | | |
 | --- | --- |
 | **Package** | `@loadbearing/ui` (private, never published) |
-| **Entrypoint** | `src/index.ts` (opens with `"use client"`), plus `./style.css` |
+| **Entrypoint** | `src/index.ts`, plus `./style.css`. `"use client"` is per file: every component, never the barrel |
 | **Depends on** | `@loadbearing/asset`, the only runtime workspace dependency; `@base-ui/react` for behaviour, and `clsx` with `tailwind-merge` behind `cn` |
 | **Type-only** | `@loadbearing/permissions`, a `devDependency` because both imports are erased |
 | **Peers** | `react`, `react-dom` |
@@ -28,7 +28,7 @@ packages/ui/
 ├── ui.d.ts                    ← declare module "*.svg"; named in tsconfig `include`
 ├── vitest.setup.ts            ← afterEach(cleanup)
 └── src/
-    ├── index.ts               ← "use client" on line 1; re-exports the four groups below
+    ├── index.ts               ← re-exports the four groups below; no directive (§7)
     ├── import.ts              ← every outside module, written once
     ├── component/             ← every exported component, one folder each
     │   ├── index.ts           ← names every component export

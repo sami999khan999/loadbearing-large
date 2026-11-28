@@ -1,3 +1,5 @@
+"use client";
+
 import { useSession } from "../auth/index.js";
 import { useApiClient, useAppQuery, type WidgetPreferencesDto, WidgetQueries } from "../import.js";
 

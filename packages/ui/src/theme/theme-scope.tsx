@@ -1,3 +1,5 @@
+"use client";
+
 import { createContext, type ReactNode, useContext, useState } from "../import.js";
 import type { ModeKey } from "./mode-registry.js";
 import type { ThemeKey } from "./theme-registry.js";

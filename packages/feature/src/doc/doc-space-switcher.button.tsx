@@ -1,3 +1,5 @@
+"use client";
+
 import { useMessages } from "../i18n/index.js";
 import { type DocSpaceDto, Menu, type MenuOption, useMemo } from "../import.js";
 import { DocNavTree } from "./doc-nav-tree.js";

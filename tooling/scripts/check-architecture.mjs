@@ -331,6 +331,38 @@ assert('`"use client"` only in ui, query, feature', (failures) => {
   }
 });
 
+// In the three client packages the boundary is per file, not per barrel: a Next server
+// component calls a query factory or a registry, and a barrel directive made those client too.
+const CLIENT_SOURCE = /\buse[A-Z]\w*\(|\bcreateContext\(|\bcreateContext</;
+
+assert('`"use client"` is per file in ui, query, feature, and survives the build', (failures) => {
+  let checked = 0;
+  for (const name of CLIENT_PACKAGES) {
+    const dir = join(ROOT, "packages", name);
+    for (const file of walk(join(dir, "src"), [".ts", ".tsx"])) {
+      const path = rel(file);
+      const source = readFileSync(file, "utf8");
+      const marked = /^"use client";/.test(source);
+      const barrel = /[\\/](index|import)\.ts$/.test(file);
+
+      if (barrel && marked) failures.push(`${path} is a barrel and must not declare a boundary`);
+      if (!barrel && !marked && (file.endsWith(".tsx") || CLIENT_SOURCE.test(source))) {
+        failures.push(`${path} renders or calls a hook and must open with "use client"`);
+      }
+      if (!marked) continue;
+
+      const built = join(dir, "dist", relative(join(dir, "src"), file).replace(/\.tsx?$/, ".js"));
+      if (!existsSync(built)) continue;
+      checked += 1;
+      if (!readFileSync(built, "utf8").startsWith('"use client";')) {
+        failures.push(`${rel(built)} lost its "use client" in the build`);
+      }
+    }
+  }
+  if (checked === 0) return "no client package dist/ — run `pnpm build:packages` first";
+  return null;
+});
+
 // ── 8 — no server code in the client bundle ──────────────────────────────────
 
 const SERVER_FINGERPRINTS = ["drizzle-orm", "pg-pool", "@aws-sdk/client-s3", "ioredis", "bullmq"];

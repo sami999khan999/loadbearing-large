@@ -1,3 +1,5 @@
+"use client";
+
 import type { ApiClient, WidgetPreferenceUpdateInput } from "../import.js";
 import { QueryKeys } from "../key/index.js";
 import { useAppMutation } from "../runtime/index.js";

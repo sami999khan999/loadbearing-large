@@ -1,3 +1,5 @@
+"use client";
+
 import { PasswordPair, passwordPairReady } from "../auth/password-pair.js";
 import { useMessages } from "../i18n/index.js";
 import {

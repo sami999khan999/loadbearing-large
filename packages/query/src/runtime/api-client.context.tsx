@@ -1,3 +1,5 @@
+"use client";
+
 import { type ApiClient, createContext, type ReactNode, useContext } from "../import.js";
 
 const ApiClientContext = createContext<ApiClient | null>(null);

@@ -1,3 +1,5 @@
+"use client";
+
 import {
   IconRegistry,
   type KeyboardEvent,

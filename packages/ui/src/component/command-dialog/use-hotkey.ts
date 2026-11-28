@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef } from "../../import.js";
 
 export interface HotkeyOptions {

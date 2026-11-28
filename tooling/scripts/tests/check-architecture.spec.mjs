@@ -143,7 +143,7 @@ describe("the fixture harness", () => {
   it("reports every assertion, and none of them fails on a clean tree", async () => {
     const results = await run();
 
-    expect(results).toHaveLength(33);
+    expect(results).toHaveLength(34);
     for (const { name, status } of results) {
       expect(status, `${name} failed on the base fixture`).not.toBe("✗");
     }
@@ -305,6 +305,57 @@ describe('7 — "use client" only in ui, query, feature', () => {
         "packages/ui/src/index.ts": '"use client";\nexport {};\n',
       }),
       '`"use client"` only in ui, query, feature',
+    );
+  });
+});
+
+describe('7 — "use client" is per file in the client packages', () => {
+  const NAME = '`"use client"` is per file in ui, query, feature, and survives the build';
+  const CLIENT = '"use client";\nexport const Card = () => null;\n';
+
+  it("passes a marked component beside a plain barrel and its built copy", async () => {
+    passes(
+      await run({
+        "packages/ui/package.json": PKG("ui"),
+        "packages/ui/src/index.ts": 'export { Card } from "./card.js";\n',
+        "packages/ui/src/card.tsx": CLIENT,
+        "packages/ui/dist/card.js": CLIENT,
+      }),
+      NAME,
+    );
+  });
+
+  it("catches a directive on a barrel, which makes every export client", async () => {
+    fails(
+      await run({
+        "packages/query/package.json": PKG("query"),
+        "packages/query/src/index.ts": '"use client";\nexport {};\n',
+      }),
+      NAME,
+      "is a barrel",
+    );
+  });
+
+  it("catches a hook or a component with no directive", async () => {
+    fails(
+      await run({
+        "packages/query/package.json": PKG("query"),
+        "packages/query/src/use-thing.ts": "export const useThing = () => useState(0);\n",
+      }),
+      NAME,
+      "must open with",
+    );
+  });
+
+  it("catches a build that dropped the directive", async () => {
+    fails(
+      await run({
+        "packages/ui/package.json": PKG("ui"),
+        "packages/ui/src/card.tsx": CLIENT,
+        "packages/ui/dist/card.js": "export const Card = () => null;\n",
+      }),
+      NAME,
+      "lost its",
     );
   });
 });

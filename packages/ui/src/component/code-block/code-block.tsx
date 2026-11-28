@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState } from "../../import.js";
 
 export interface CodeBlockProps {

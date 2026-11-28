@@ -1,3 +1,5 @@
+"use client";
+
 import { type RealtimeEventName, type RealtimeMessage, useEffect, useRef } from "../import.js";
 import { subscribeToFrames } from "./realtime.context.js";
 

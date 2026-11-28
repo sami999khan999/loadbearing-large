@@ -1,3 +1,5 @@
+"use client";
+
 import { useTranslator } from "../i18n/index.js";
 import {
   ErrorCopy,
