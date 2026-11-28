@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Endpoint } from "~/endpoint.js";
 import {
   AccountClient,
   AuthClient,
   type ClientNamespace,
+  Endpoint,
   LinkedAccountList,
   TwoFactorPanel,
   TwoFactorSetup,

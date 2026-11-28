@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import {
   type ClientNamespace,
+  DocCachePolicy,
   type DocNavNodeDto,
   DocNavTree,
   useAppQuery,
@@ -15,7 +16,6 @@ import {
   type PlatformDocReading,
   searchPlatformDocs,
 } from "~/server/doc.fn.js";
-import { DocCacheHeaders } from "../-cache.js";
 
 const MESSAGES = ["doc"] as const satisfies readonly ClientNamespace[];
 
@@ -41,7 +41,7 @@ export const Route = createFileRoute("/(shell)/docs/$space/$")({
     if (!read.reading) throw notFound();
     return { spaces: listed.spaces, cacheable: read.cacheable && listed.cacheable };
   },
-  headers: ({ loaderData }) => DocCacheHeaders.of(loaderData?.cacheable),
+  headers: ({ loaderData }) => DocCachePolicy.pageHeaders(loaderData?.cacheable),
   component: PublicDocPage,
 });
 

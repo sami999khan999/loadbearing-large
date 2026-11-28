@@ -215,39 +215,20 @@ The website and API server, built with TanStack Start (React, rendered on the se
 
 ### `apps/web/tanstack/src/server/`
 
-| File | What it does |
-|---|---|
-| `appearance.fn.ts` | Server function: reads the theme, light/dark, font and language from cookies and browser hints, so the first painted page already looks right. |
-| `container.ts` | Builds the one `Container` for the web process (kept across hot reloads) and disposes it on shutdown. |
-| `security-headers.ts` | `SecurityHeaders`: the headers every response carries: no framing, no type sniffing, a referrer policy, and HSTS over https. |
-| `cors.ts` | `Cors`: adds CORS headers for allowed origins only (the desktop app is a different origin), never reflecting an unknown one. |
-| `doc.fn.ts` | Server functions for the public docs: read a platform page, list platform spaces, search platform docs. Works signed out. |
-| `import.ts` | The only place in the web app allowed to import server-only packages (the container, the routers). Kept separate so server code cannot leak into browser bundles. |
-| `invitation.fn.ts` | Server function: what an invitation link shows before anyone signs in. |
-| `rpc-client.ts` | `createServerRpcClient`: an API client for server rendering that calls the routers in-process, with the real request's headers. Adds the stream router back only so its type matches the browser client's. |
-| `rpc-transport.ts` | `serverTransport`: the in-process transport used by that client. |
-| `session.fn.ts` | Server function: who is signed in, their organizations, active organization, permissions and flags, and whether Google sign-in is on. Loaded once per page. |
-
-### `apps/web/tanstack/src/server/orpc/`
+Every file here is a one-line binding over `@loadbearing/web-server`, which the Next.js app shares.
 
 | File | What it does |
 |---|---|
-| `analytics.router.ts` | Connects the analytics endpoint to its use-case. |
-| `api-key.router.ts` | Connects the API key endpoints to their use-cases. |
-| `app.router.ts` | The API router `/api/rpc` serves, merged from each area's router: the shared contract less live streams, which the realtime app serves. |
-| `doc-grant.router.ts` | Connects the doc grant endpoints to their use-cases. |
-| `doc-page.router.ts` | Connects the doc page endpoints to their use-cases. |
-| `doc-space.router.ts` | Connects the doc space endpoints to their use-cases. |
-| `document.router.ts` | Connects the document (AI search) endpoints to their use-cases. |
-| `handler.ts` | The one oRPC request handler for the process, with stream keep-alives. |
-| `member.router.ts` | Connects the member endpoints to their use-cases. |
-| `message.router.ts` | Connects the message endpoints to their use-cases. |
-| `messaging.router.ts` | Connects the conversation endpoints to their use-cases. |
-| `notification.router.ts` | Connects the notification endpoints to their use-cases. |
-| `override.router.ts` | Connects the override endpoints to their use-cases. |
-| `platform.router.ts` | Connects every super admin endpoint to its use-case. |
-| `role.router.ts` | Connects the role endpoints to their use-cases. Each endpoint is three lines with no logic. |
-| `widget.router.ts` | Connects the widget preference endpoints to their use-cases. |
+| `appearance.fn.ts` | Server function over `AppearanceSnapshotReader`: theme, light/dark, font and language from cookies and browser hints. |
+| `container.ts` | The process's one `Container` (`WebContainer.held`), the CORS rule from the trusted origins, and the `EndpointSet` every `/api/*` route calls. |
+| `doc.fn.ts` | Server functions over `DocPlatformReader`: read a platform page, list platform spaces, search platform docs. Works signed out. |
+| `import.ts` | The only place in the web app allowed to import server-only packages. Kept separate so server code cannot leak into browser bundles. |
+| `invitation.fn.ts` | Server function over `InvitationPreviewReader`: what an invitation link shows before anyone signs in. |
+| `rpc-transport.ts` | `serverTransport`: the in-process client (`RpcClientFactory.inProcess`) server rendering calls through. |
+| `session.fn.ts` | Server function over `SessionSnapshotReader`: who is signed in, their organizations, permissions and flags, and whether Google sign-in is on. |
+
+The routers moved to `packages/api-server/src/router/`, the CORS and security-header rules to
+`packages/web-server`, and the stores, `Endpoint` and `RedirectSearch` to `packages/web-shell`.
 
 ### `apps/web/tanstack/src/store/`
 

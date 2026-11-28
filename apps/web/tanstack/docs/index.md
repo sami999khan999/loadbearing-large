@@ -22,7 +22,6 @@ apps/web/tanstack/
 ├── vitest.config.ts
 ├── src/
 │   ├── env.ts                        → Env               (server-only; one of two process.env readers)
-│   ├── endpoint.ts                   → Endpoint          (the two addresses a browser needs)
 │   ├── import.ts                     ← the client-safe outside surface
 │   ├── router.tsx                    → createAppRouter
 │   ├── start.ts                      → the request middleware: security headers
@@ -32,7 +31,6 @@ apps/web/tanstack/
 │   │   ├── -context.ts               ← `-` prefix: not a route
 │   │   ├── -guard.ts                 → RouteGuard
 │   │   ├── -messages.ts
-│   │   ├── -redirect.ts
 │   │   ├── -session.ts               → refreshSession, completeSignIn
 │   │   ├── (shell)/                  ← anonymous: sign-in, sign-up, recovery, invitation
 │   │   ├── (app)/_authenticated/     ← settings, organization
@@ -41,20 +39,13 @@ apps/web/tanstack/
 │   ├── server/
 │   │   ├── import.ts                 ← the server-only outside surface
 │   │   ├── container.ts
-│   │   ├── cors.ts
-│   │   ├── security-headers.ts       → SecurityHeaders
-│   │   ├── rpc-client.ts
-│   │   ├── {session,appearance,invitation,doc}.fn.ts
-│   │   └── orpc/                     → base, routers, the error interceptor
-│   └── store/
-│       ├── session.store.ts          → SessionStore, SessionSnapshot
-│       └── appearance.store.ts       → AppearanceStore
+│   │   ├── container.ts              → container, cors, endpoints
+│   │   ├── rpc-transport.ts          → serverTransport
+│   │   └── {session,appearance,invitation,doc}.fn.ts
 └── tests/
-    ├── endpoint.spec.ts
     ├── env.spec.ts
-    ├── route/redirect.spec.ts
-    ├── server/{cors,error.interceptor,security-headers}.spec.ts
-    └── store/{appearance,session}.store.spec.ts
+    ├── route/{guard,routes,loader-error,doc-loader,kitchen-sink}.spec.ts
+    └── server/realtime.stream.spec.ts
 ```
 
 ---

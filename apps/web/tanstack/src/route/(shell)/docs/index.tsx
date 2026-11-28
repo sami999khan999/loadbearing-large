@@ -1,8 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { type ClientNamespace, DocSpaceList, readerClassName, useMessages } from "~/import.js";
+import {
+  type ClientNamespace,
+  DocCachePolicy,
+  DocSpaceList,
+  readerClassName,
+  useMessages,
+} from "~/import.js";
 import { DocLink } from "~/route/-doc-link.js";
 import { fetchPlatformDocSpaces } from "~/server/doc.fn.js";
-import { DocCacheHeaders } from "./-cache.js";
 
 const MESSAGES = ["doc"] as const satisfies readonly ClientNamespace[];
 
@@ -17,7 +22,7 @@ export const Route = createFileRoute("/(shell)/docs/")({
     ]);
     return result;
   },
-  headers: ({ loaderData }) => DocCacheHeaders.of(loaderData?.cacheable),
+  headers: ({ loaderData }) => DocCachePolicy.pageHeaders(loaderData?.cacheable),
   component: PublicDocHome,
 });
 

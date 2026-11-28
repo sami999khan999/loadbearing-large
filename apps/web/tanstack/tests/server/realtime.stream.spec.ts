@@ -1,14 +1,14 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { RealtimeRouter } from "@loadbearing/api-server";
 import { Principal, RealtimeChannels } from "@loadbearing/application";
 import type { Container } from "@loadbearing/composition";
 import type { OrganizationId, RealtimeMessage, UserId } from "@loadbearing/contracts";
 import { ForbiddenError } from "@loadbearing/errors";
 import { SilentLogger } from "@loadbearing/observability";
 import { CapabilitySet } from "@loadbearing/permissions";
+import { CorsPolicy } from "@loadbearing/web-server";
 import { RPCHandler } from "@orpc/server/fetch";
 import { describe, expect, it, vi } from "vitest";
-import { Cors } from "../../src/server/cors.js";
-import { RealtimeRouter } from "../../src/server/import.js";
 
 const ORG = "00000000-0000-7000-8000-000000000001" as OrganizationId;
 const USER = "00000000-0000-7000-8000-000000000002" as UserId;
@@ -136,13 +136,13 @@ describe("the realtime stream over RPCHandler", () => {
     expect(body).toContain("00000000-0000-7000-8000-00000000000b");
   });
 
-  // The buffering risk this whole tier exists to rule out: `Cors.apply` must set
+  // The buffering risk this whole tier exists to rule out: `CorsPolicy.apply` must set
   // headers and hand back the same streaming body, never read or replace it.
-  it("survives Cors.apply with its body untouched", async () => {
+  it("survives CorsPolicy.apply with its body untouched", async () => {
     const response = await call(containerWith([frame("00000000-0000-7000-8000-00000000000c")], []));
     const request = new Request("http://localhost/api/rpc/realtime/stream", { method: "POST" });
 
-    const applied = Cors.apply(request, response);
+    const applied = new CorsPolicy(["http://localhost:13000"]).apply(request, response);
 
     expect(applied).toBe(response);
     expect(applied.headers.get("content-type")).toContain("text/event-stream");

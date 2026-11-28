@@ -1,26 +1,28 @@
 // Straight from the package, never through `import.ts`: with `start.ts` present, Start's
 // compiler stopped seeing a re-exported one and shipped the server branch to the browser.
 import { createIsomorphicFn } from "@tanstack/react-start";
-import { Endpoint } from "./endpoint.js";
 import {
   ApiClient,
+  type AppearanceSnapshot,
+  AppearanceStore,
+  ArticleHtmlStore,
   CookieAuthStrategy,
   createQueryClient,
   createRouter as createTanStackRouter,
   type DehydratedState,
   dehydrate,
+  Endpoint,
   hydrate,
   Locales,
   type MessageSnapshot,
   MessageStore,
+  type SessionSnapshot,
+  SessionStore,
   StaticContentSource,
 } from "./import.js";
 import { LoaderError } from "./route/-loader-error.js";
 import { routeTree } from "./route-tree.gen.js";
 import { serverTransport } from "./server/rpc-transport.js";
-import { type AppearanceSnapshot, AppearanceStore } from "./store/appearance.store.js";
-import { ArticleHtmlStore } from "./store/article-html.store.js";
-import { type SessionSnapshot, SessionStore } from "./store/session.store.js";
 
 export interface RouterDehydrated {
   readonly messages: MessageSnapshot;

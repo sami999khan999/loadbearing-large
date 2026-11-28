@@ -1,12 +1,12 @@
 import { createCsrfMiddleware, createMiddleware, createStart } from "@tanstack/react-start";
 import { Env } from "~/env.js";
-import { SecurityHeaders } from "~/server/security-headers.js";
+import { SecurityHeaderPolicy } from "~/server/import.js";
 
 // Every request the web server answers, routes and `/api/*` alike, leaves with the
 // security headers. See apps/web/tanstack/docs/reference/security-headers.md.
 const securityHeaders = createMiddleware().server(async ({ next }) => {
   const result = await next();
-  return { ...result, response: SecurityHeaders.apply(result.response, Env.isSecure) };
+  return { ...result, response: SecurityHeaderPolicy.apply(result.response, Env.isSecure) };
 });
 
 // Server functions are same-origin RPC with no other origin check. All read today; this

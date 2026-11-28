@@ -1,8 +1,7 @@
-import type { QueryClient } from "~/import.js";
-import type { SessionStore } from "~/store/session.store.js";
+import type { QueryClient, SessionStore } from "~/import.js";
 
 // What every route does after the session underneath it changes. The leading hyphen keeps
-// this file out of the route tree, as `-guard.ts` and `-redirect.ts` do.
+// this file out of the route tree, as `-guard.ts` does.
 export interface SessionRefresh {
   readonly queryClient: QueryClient;
   readonly session: SessionStore;

@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Endpoint } from "~/endpoint.js";
 import {
   AuthClient,
   type ClientNamespace,
+  Endpoint,
   SignUpForm,
   SocialSignIn,
   useMemo,

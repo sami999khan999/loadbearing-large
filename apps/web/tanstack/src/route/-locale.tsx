@@ -1,6 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
+import type { AppearanceStore } from "~/import.js";
 import { type Locale, Locales, Select, useMessages } from "~/import.js";
-import type { AppearanceStore } from "~/store/appearance.store.js";
 
 export interface LocaleSwitcherProps {
   readonly appearance: AppearanceStore;

@@ -1,13 +1,14 @@
 import type {
   ApiClient,
+  AppearanceSnapshot,
+  AppearanceStore,
   CapabilitySetDto,
   ContentSource,
   MessageStore,
   QueryClient,
+  SessionStore,
   SessionUser,
 } from "~/import.js";
-import type { AppearanceSnapshot, AppearanceStore } from "~/store/appearance.store.js";
-import type { SessionStore } from "~/store/session.store.js";
 
 // What every route sees. Built per request in `router.tsx`, never at module scope.
 export interface RouterContext {

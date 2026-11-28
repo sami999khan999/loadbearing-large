@@ -41,10 +41,6 @@ export type {
 // question of. The shapes a component renders arrive through `@loadbearing/query`.
 export { ConversationEntity, Identifiers } from "@loadbearing/contracts";
 
-// ── @loadbearing/errors ──────────────────────────────────────────────────────
-// `route/-loader-error.ts` only: a loader's `NOT_FOUND` becomes the router's not-found.
-export { ErrorNormalizer } from "@loadbearing/errors";
-
 // ── @loadbearing/feature ─────────────────────────────────────────────────────
 export {
   AccountPanel,
@@ -223,6 +219,21 @@ export {
   Tooltip,
   Zone,
 } from "@loadbearing/ui";
+
+// ── @loadbearing/web-shell ───────────────────────────────────────────────────
+// What both web apps share and neither framework shapes: the stores that ride the SSR
+// payload, the same-origin endpoints, and the answers the route guard acts on.
+export {
+  type AppearanceSnapshot,
+  AppearanceStore,
+  ArticleHtmlStore,
+  DocCachePolicy,
+  Endpoint,
+  RedirectSearch,
+  RouteAccess,
+  type SessionSnapshot,
+  SessionStore,
+} from "@loadbearing/web-shell";
 
 // ── @tanstack/react-query ────────────────────────────────────────────────────
 export {

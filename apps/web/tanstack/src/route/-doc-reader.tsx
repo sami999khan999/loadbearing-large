@@ -1,5 +1,6 @@
 import { Link, useNavigate, useRouteContext } from "@tanstack/react-router";
 import {
+  ArticleHtmlStore,
   type DocNavNodeDto,
   DocReaderPanel,
   type DocReadingDto,
@@ -15,7 +16,6 @@ import {
   useState,
 } from "~/import.js";
 import { DocLink, useDocLinkNavigation } from "~/route/-doc-link.js";
-import { ArticleHtmlStore } from "~/store/article-html.store.js";
 
 export interface DocReaderRouteProps {
   readonly reading: DocReadingDto;

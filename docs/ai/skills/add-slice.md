@@ -34,7 +34,7 @@ This page is the run book: what to write, what to check, what to commit.
    | queries | `packages/query/src/rbac/role.queries.ts` |
    | copy | `packages/content/src/message/{en,bn}/role.ts` |
    | components | `packages/feature/src/rbac/` |
-   | router | `apps/web/tanstack/src/server/orpc/role.router.ts` |
+   | router | `packages/api-server/src/router/role.router.ts` |
    | route | `apps/web/tanstack/src/route/(app)/_authenticated/settings/roles.tsx` |
 
 3. Decide the subject noun. It is singular, kebab-case in paths, and the **same word in every
@@ -182,12 +182,14 @@ src/<subject>/<component-name>.tsx
 
 `feature` may not import routing. Pass navigation in as an `onNavigate` prop or an `href` string.
 
-### 11 — Transport (`apps/web`)
+### 11 — Transport (`packages/api-server`)
 
 ```
-src/server/orpc/<subject>.router.ts    three lines per procedure
-src/server/orpc/app.router.ts          mount it — the shape mirrors `contract`
+src/router/<subject>.router.ts    three lines per procedure
+src/router/app.router.ts          mount it — the shape mirrors `contract`
 ```
+
+Both web apps mount `appRouter` through `@loadbearing/web-server`, so a router is written once.
 
 ### 12 — Route + wiring
 

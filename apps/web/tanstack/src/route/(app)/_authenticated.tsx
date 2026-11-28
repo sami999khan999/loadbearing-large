@@ -6,7 +6,6 @@ import {
   useNavigate,
   useRouter,
 } from "@tanstack/react-router";
-import { Endpoint } from "~/endpoint.js";
 import {
   AppLayout,
   AuthClient,
@@ -14,6 +13,7 @@ import {
   Button,
   CapabilitySet,
   type ClientNamespace,
+  Endpoint,
   Icon,
   ModuleNav,
   NotificationBell,

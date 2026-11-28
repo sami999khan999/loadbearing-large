@@ -1,5 +1,5 @@
 import { notFound } from "@tanstack/react-router";
-import { ErrorNormalizer } from "~/import.js";
+import { RouteAccess } from "~/import.js";
 
 // Hyphen-prefixed: not a route. Structural rather than `AnyRoute`, which would make the
 // registered router's type depend on itself.
@@ -23,7 +23,6 @@ export class LoaderError {
   }
 
   private static toNotFound(this: void, error: unknown): void {
-    const { code } = ErrorNormalizer.normalize(error);
-    if (code === "NOT_FOUND" || code === "FORBIDDEN") throw notFound();
+    if (RouteAccess.hides(error)) throw notFound();
   }
 }

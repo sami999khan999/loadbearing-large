@@ -26,6 +26,8 @@
     "@loadbearing/permissions": "workspace:*",
     "@loadbearing/query": "workspace:*",
     "@loadbearing/ui": "workspace:*",
+    "@loadbearing/web-server": "workspace:*",
+    "@loadbearing/web-shell": "workspace:*",
     "@orpc/client": "catalog:",
     "@orpc/server": "catalog:",
     "@tanstack/react-query": "catalog:",

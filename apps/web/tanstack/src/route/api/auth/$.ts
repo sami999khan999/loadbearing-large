@@ -1,20 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { container } from "~/server/container.js";
-import { Cors } from "~/server/cors.js";
+import { endpoints } from "~/server/container.js";
 
-// Better Auth speaks the Fetch API, so these four lines are the whole binding. CORS is
-// not optional: a second shell is cross-origin against both entrypoints.
+// Better Auth and CORS, both inside `EndpointSet.auth`. See packages/web-server/docs/reference/endpoints.md.
 export const Route = createFileRoute("/api/auth/$")({
-  server: {
-    handlers: {
-      ANY: async ({ request }) => {
-        const preflight = Cors.preflight(request);
-        if (preflight) return preflight;
-
-        // `currentAuth`, not `auth`: Google's pair can change on the platform Settings page.
-        const auth = await container.currentAuth();
-        return Cors.apply(request, await auth.handler(request));
-      },
-    },
-  },
+  server: { handlers: { ANY: ({ request }) => endpoints.auth(request) } },
 });

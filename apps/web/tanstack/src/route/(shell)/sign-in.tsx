@@ -1,8 +1,9 @@
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
-import { Endpoint } from "~/endpoint.js";
 import {
   AuthClient,
   type ClientNamespace,
+  Endpoint,
+  RedirectSearch,
   SignInForm,
   SocialSignIn,
   TwoFactorForm,
@@ -11,7 +12,6 @@ import {
   useState,
 } from "~/import.js";
 import { LocaleSwitcher } from "~/route/-locale.js";
-import { RedirectSearch } from "~/route/-redirect.js";
 import { completeSignIn } from "~/route/-session.js";
 
 // One local const referenced twice: `staticData` is what a prefetcher can read without

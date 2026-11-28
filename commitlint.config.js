@@ -26,6 +26,7 @@ export default {
         "web-tanstack",
         "web-next",
         "web-shell",
+        "web-server",
         "worker",
         "realtime",
         "desktop",

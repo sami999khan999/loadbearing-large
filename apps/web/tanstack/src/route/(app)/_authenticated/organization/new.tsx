@@ -1,9 +1,9 @@
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
-import { Endpoint } from "~/endpoint.js";
 import {
   AuthClient,
   type ClientNamespace,
   CreateOrganizationForm,
+  Endpoint,
   OrganizationClient,
   useMemo,
   useMessages,

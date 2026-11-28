@@ -140,7 +140,7 @@ catalog:
   # React-scoped group, and `check-architecture.mjs` asserts it.
   # ════════════════════════════════════════════════════════════════════════════
 
-  # ── the transport seam — packages/api-server and apps/*/src/server/ only ──
+  # ── the transport seam — packages/{api-server,web-server} and apps/*/src/server/ only ──
   #    Ships fetch, node, and Nest adapters. The adapters stay in the apps; the
   #    router half is `api-server`, so two apps can mount one chain.
   #

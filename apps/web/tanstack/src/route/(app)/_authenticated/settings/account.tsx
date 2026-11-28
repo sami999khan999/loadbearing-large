@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Endpoint } from "~/endpoint.js";
 import {
   AccountClient,
   ActiveSessionList,
@@ -7,6 +6,7 @@ import {
   ChangeEmailForm,
   ChangePasswordForm,
   type ClientNamespace,
+  Endpoint,
   ProfileForm,
   useMemo,
   useMessages,

@@ -1,7 +1,7 @@
+import { RedirectSearch } from "@loadbearing/web-shell";
 import { describe, expect, it } from "vitest";
 import type { PermissionKey, SessionUser } from "~/import.js";
 import { RouteGuard } from "../../src/route/-guard.js";
-import { RedirectSearch } from "../../src/route/-redirect.js";
 
 const USER: SessionUser = {
   id: "00000000-0000-7000-8000-000000000001",

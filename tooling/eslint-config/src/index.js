@@ -1,7 +1,7 @@
 import tseslint from "typescript-eslint";
 
 const OOP_PACKAGES = [
-  "packages/{core,permissions,errors,observability,contracts,application,infrastructure,auth,composition,api-server,api-client,asset,content}/src/**/*.ts",
+  "packages/{core,permissions,errors,observability,contracts,application,infrastructure,auth,composition,api-server,api-client,asset,content,web-shell,web-server}/src/**/*.ts",
 ];
 
 const LAZY_MESSAGE =
