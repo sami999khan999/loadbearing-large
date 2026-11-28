@@ -13,7 +13,8 @@ import {
   WidgetRegistry,
   type ZoneKey,
 } from "../import.js";
-import { DISMISSAL, useWidgetPreferences } from "./use-widget-preferences.js";
+import { useWidgetPreferences } from "./use-widget-preferences.js";
+import { DISMISSAL } from "./widget-dismissal.js";
 
 export interface WidgetDefaultFormProps {
   readonly zone: ZoneKey;

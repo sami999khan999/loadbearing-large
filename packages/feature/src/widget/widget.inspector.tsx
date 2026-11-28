@@ -18,7 +18,8 @@ import {
   type WidgetVisibility,
 } from "../import.js";
 import { capabilitiesFromWire } from "../rbac/index.js";
-import { DISMISSAL, useWidgetPreferences } from "./use-widget-preferences.js";
+import { useWidgetPreferences } from "./use-widget-preferences.js";
+import { DISMISSAL } from "./widget-dismissal.js";
 import { widgetFacts } from "./widget-facts.js";
 
 export interface WidgetInspectorProps {

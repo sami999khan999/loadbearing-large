@@ -3,7 +3,8 @@ import { type FlagKey, WidgetRegistry } from "@loadbearing/permissions";
 import { QueryClient } from "@tanstack/react-query";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DashboardZone, prefetchDashboard } from "../../src/dashboard/dashboard-zone.js";
+import { prefetchDashboard } from "../../src/dashboard/dashboard-prefetch.js";
+import { DashboardZone } from "../../src/dashboard/dashboard-zone.js";
 import { CapabilitySet } from "../../src/import.js";
 import { capabilitiesWith, renderWithFakes } from "../support/render-with-fakes.js";
 

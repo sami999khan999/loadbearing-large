@@ -16,6 +16,10 @@ what was seen and what to do.
   plan's Verification section.
 - **Push both kits' `dev` branches** and let CI run (a "Dev" PR, as before). Nothing has been pushed.
 
+- **A local test account was created** for the HTTP checks: `next-check@loadbearing.test`, a
+  verified platform admin made with `seed:dev`, in the big kit's local database only. Delete it, or
+  set a password you know with `ADMIN_EMAIL=next-check@loadbearing.test ADMIN_PASSWORD=… pnpm seed:dev`.
+
 ## To decide
 
 - **Turbopack.** The Next app builds with webpack (`--webpack`), because Turbopack does not map

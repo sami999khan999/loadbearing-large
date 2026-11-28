@@ -3,9 +3,7 @@
 import { useSession } from "../auth/index.js";
 import { useApiClient, useAppQuery, type WidgetPreferencesDto, WidgetQueries } from "../import.js";
 
-// The rollout's gate on the client. Off, no request is made and no row hides anything, so an
-// org without the flag sees exactly the dashboard it had before the table existed.
-export const DISMISSAL = "widget.dismissal";
+import { DISMISSAL } from "./widget-dismissal.js";
 
 export interface WidgetPreferenceState {
   // False only while the flag is on and the rows have not arrived. A zone renders no card

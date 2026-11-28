@@ -18,6 +18,19 @@ export interface PageState {
   readonly queries: DehydratedState;
 }
 
+// The namespaces each layout renders with. A Next layout and its page render side by
+// side, so every page below one ensures the layout's set with its own.
+export class Shell {
+  private constructor() {}
+
+  public static readonly AUTHENTICATED = ["nav"] as const satisfies readonly ClientNamespace[];
+  public static readonly PLATFORM = [
+    "nav",
+    "platform",
+  ] as const satisfies readonly ClientNamespace[];
+  public static readonly DOC = ["doc", "nav"] as const satisfies readonly ClientNamespace[];
+}
+
 // The third of four enforcement surfaces, and still not the real gate. Called by **every**
 // page, not only a layout: a layout does not run again on a client navigation.
 export class Guard {

@@ -23,6 +23,8 @@ export {
   Locales,
   type MessageSnapshot,
   MessageStore,
+  type NavItem,
+  type ResolvedMedia,
   StaticContentSource,
 } from "@loadbearing/content";
 export type {
