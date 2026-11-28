@@ -208,6 +208,19 @@ export class PlatformRouter {
     },
   );
 
+  public static readonly settings = authed.platform.settings.handler(({ context }) =>
+    context.container.platformAdmin.getSettings.execute(context.principal),
+  );
+
+  public static readonly saveSettings = authed.platform.saveSettings.handler(({ input, context }) =>
+    context.container.platformAdmin.saveSettings.execute(context.principal, input),
+  );
+
+  public static readonly resetSettings = authed.platform.resetSettings.handler(
+    ({ input, context }) =>
+      context.container.platformAdmin.resetSettings.execute(context.principal, input),
+  );
+
   public static readonly mailDeliveries = authed.platform.mailDeliveries.handler(
     ({ input, context }) => context.container.mail.deliveries.execute(context.principal, input),
   );
@@ -312,6 +325,9 @@ export class PlatformRouter {
     mailSettings: PlatformRouter.mailSettings,
     saveMailSettings: PlatformRouter.saveMailSettings,
     removeMailSettings: PlatformRouter.removeMailSettings,
+    settings: PlatformRouter.settings,
+    saveSettings: PlatformRouter.saveSettings,
+    resetSettings: PlatformRouter.resetSettings,
     updateProjection: PlatformRouter.updateProjection,
     deleteTenant: PlatformRouter.deleteTenant,
     exportTenant: PlatformRouter.exportTenant,
