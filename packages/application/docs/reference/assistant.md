@@ -113,4 +113,7 @@ The tenant meter needs no analytics store; the platform report does (a cross-ten
 Postgres query, `docs/ai/rules/data.md`), answering `configured: false` without ClickHouse. Tokens, not
 money — pricing is a deployment's own table.
 
-`ASSISTANT_PROVIDER=none`: `assistant.send` answers `NOT_FOUND`, and no `assistant` lane registers.
+Provider `none`, from `ASSISTANT_PROVIDER` or the platform Settings page: `assistant.send` answers
+`NOT_FOUND`. The `assistant` lane still registers, and an answer queued before the switch settles `failed`.
+Model and limits come from `AssistantModelResolver` on each call, never from the constructor
+([settings](../../../composition/docs/reference/settings.md)).

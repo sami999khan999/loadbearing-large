@@ -14,6 +14,7 @@ export {
   type AssistantRole,
   type AssistantStopReason,
 } from "./assistant.model.js";
+export { AssistantModelResolver, type ResolvedAssistant } from "./assistant-model.resolver.js";
 export { CacheStore } from "./cache.store.js";
 export { CapabilityInvalidator } from "./capability.invalidator.js";
 export {

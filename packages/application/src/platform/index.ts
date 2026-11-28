@@ -57,6 +57,7 @@ export {
   GetPlatformPolicyUseCase,
   type PlatformPolicyView,
 } from "./get-platform-policy.use-case.js";
+export { GetPlatformSettingsUseCase } from "./get-platform-settings.use-case.js";
 export {
   GetWorkerFleetUseCase,
   type WorkerFleetView,
@@ -132,6 +133,20 @@ export {
   PlatformPolicyRepository,
 } from "./platform-policy.repository.js";
 export {
+  type AssistantSettingsValues,
+  type EmbeddingSettingsValues,
+  type GoogleAuthSettingsValues,
+  type PlatformSettingsRecord,
+  PlatformSettingsRepository,
+} from "./platform-settings.repository.js";
+export { PlatformSettingsResolver } from "./platform-settings.resolver.js";
+export {
+  type DeploymentSettings,
+  type EffectivePlatformSettings,
+  PlatformSettingsRules,
+  type Setting,
+} from "./platform-settings.rules.js";
+export {
   type PreviewedPartition,
   type PreviewRetentionChangeInput,
   PreviewRetentionChangeUseCase,
@@ -165,6 +180,7 @@ export {
   ReprojectPartitionUseCase,
   type ReprojectRequested,
 } from "./reproject-partition.use-case.js";
+export { ResetPlatformSettingsUseCase } from "./reset-platform-settings.use-case.js";
 export {
   type ResetWorkerProcessInput,
   ResetWorkerProcessUseCase,
@@ -182,6 +198,7 @@ export {
   type RetentionStore,
 } from "./retention-policy.repository.js";
 export { SavePlanUseCase } from "./save-plan.use-case.js";
+export { SavePlatformSettingsUseCase } from "./save-platform-settings.use-case.js";
 export {
   type SaveQueueAutoscaleInput,
   SaveQueueAutoscaleUseCase,
