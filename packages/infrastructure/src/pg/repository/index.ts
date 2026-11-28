@@ -39,6 +39,7 @@ export { PgPermissionOverrideRepository } from "./pg-permission-override.reposit
 export { PgPersonalOrganizationEnroller } from "./pg-personal-organization.enroller.js";
 export { PgPlatformReader } from "./pg-platform.reader.js";
 export { PgPlatformPolicyRepository } from "./pg-platform-policy.repository.js";
+export { PgPlatformSettingsRepository } from "./pg-platform-settings.repository.js";
 export { PgProjectionPolicyRepository } from "./pg-projection-policy.repository.js";
 export { PgPushSubscriptionRepository } from "./pg-push-subscription.repository.js";
 export { PgRetentionPolicyRepository } from "./pg-retention-policy.repository.js";
