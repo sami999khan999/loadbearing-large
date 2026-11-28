@@ -47,6 +47,9 @@ const Schema = z
     // 32 bytes, base64, for SMTP passwords saved from the platform Mail page (`26.11`).
     // Never derived from AUTH_SECRET: rotating that must not break every tenant's mail.
     MAIL_SECRET_KEY: z.string().min(1).optional(),
+    // 32 bytes, base64, for provider keys saved on the platform Settings page. Web and worker
+    // share it; unset, that page saves models and limits but no key.
+    SETTINGS_SECRET_KEY: z.string().min(1).optional(),
     // Web push (`26.3`): all three or none. `npx web-push generate-vapid-keys` makes the
     // pair once; changing it orphans every browser already subscribed.
     VAPID_PUBLIC_KEY: z.string().min(1).optional(),
@@ -366,6 +369,7 @@ export class Env {
         baseUrl: e.APP_BASE_URL,
         ...(e.MAIL_SECRET_KEY ? { secretKey: e.MAIL_SECRET_KEY } : {}),
       },
+      ...(e.SETTINGS_SECRET_KEY ? { settings: { secretKey: e.SETTINGS_SECRET_KEY } } : {}),
       ...(e.VAPID_PUBLIC_KEY && e.VAPID_PRIVATE_KEY && e.VAPID_SUBJECT
         ? {
             push: {
