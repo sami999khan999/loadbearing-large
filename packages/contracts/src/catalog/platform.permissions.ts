@@ -26,6 +26,9 @@ export const platformProcedurePermissions = {
   "platform.mailSettings": "platform.mail.read",
   "platform.saveMailSettings": "platform.mail.manage",
   "platform.removeMailSettings": "platform.mail.manage",
+  "platform.settings": "platform.settings.read",
+  "platform.saveSettings": "platform.settings.manage",
+  "platform.resetSettings": "platform.settings.manage",
   "platform.updateProjection": "platform.analytics.manage",
   // Manage: routing a read off the primary is a change to what every batch job sees.
   "platform.updateReplicaSwitch": "platform.replica.manage",

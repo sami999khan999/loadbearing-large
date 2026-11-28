@@ -35,6 +35,9 @@ export const platformActions = {
   // The server and sender in the payload, never the password (`26.11`).
   "platform.mail.settings.saved": { label: "Mail server saved" },
   "platform.mail.settings.removed": { label: "Mail server removed" },
+  // The group and which fields changed in the payload, never a key.
+  "platform.settings.saved": { label: "Platform settings saved" },
+  "platform.settings.reset": { label: "Platform settings reset to the deployment's" },
   // Two, because the delete is a job now: one says who asked and when, the other says
   // what it cost. A failed job leaves the first without the second, which is the point.
   "tenant.delete_requested": { label: "Tenant delete requested" },

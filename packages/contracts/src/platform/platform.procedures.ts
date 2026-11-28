@@ -192,6 +192,20 @@ export class PlatformProcedures {
     .input(PlatformContract.mailSettingsQuery)
     .output(Envelope.acknowledged);
 
+  public static readonly settings = oc
+    .route({ method: "GET", path: "/platform/settings" })
+    .output(PlatformContract.settings);
+
+  public static readonly saveSettings = oc
+    .route({ method: "PUT", path: "/platform/settings" })
+    .input(PlatformContract.saveSettings)
+    .output(PlatformContract.settings);
+
+  public static readonly resetSettings = oc
+    .route({ method: "DELETE", path: "/platform/settings" })
+    .input(PlatformContract.resetSettings)
+    .output(PlatformContract.settings);
+
   public static readonly mailDeliveries = oc
     .route({ method: "GET", path: "/platform/mail/deliveries" })
     .input(PlatformContract.mailDeliveryQuery)
@@ -300,6 +314,9 @@ export class PlatformProcedures {
     mailSettings: PlatformProcedures.mailSettings,
     saveMailSettings: PlatformProcedures.saveMailSettings,
     removeMailSettings: PlatformProcedures.removeMailSettings,
+    settings: PlatformProcedures.settings,
+    saveSettings: PlatformProcedures.saveSettings,
+    resetSettings: PlatformProcedures.resetSettings,
     updateProjection: PlatformProcedures.updateProjection,
     deleteTenant: PlatformProcedures.deleteTenant,
     exportTenant: PlatformProcedures.exportTenant,
