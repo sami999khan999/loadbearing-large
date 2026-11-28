@@ -116,7 +116,7 @@ Strip the role suffix, kebab-case the rest, append `.<role>.ts`: `ReactivateTask
 ## Framework-dictated filenames win
 
 `$goalId.tsx`, `-guard.ts`, `rpc.$.ts`, `vite.config.ts`, `drizzle.config.ts`, `tsup.config.ts`. In
-`apps/web/src/route/`, TanStack's conventions are load-bearing — a `-` prefix marks a file as *not* a
+`apps/web/tanstack/src/route/`, TanStack's conventions are load-bearing — a `-` prefix marks a file as *not* a
 route.
 
 ## Banned filenames

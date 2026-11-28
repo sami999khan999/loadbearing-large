@@ -12,5 +12,5 @@
 @import "@loadbearing/ui/style.css";
 
 /* Outside this app's root, so Tailwind's own detection never reaches them. */
-@source "../../../../packages/ui/src";
-@source "../../../../packages/feature/src";
+@source "../../../../../packages/ui/src";
+@source "../../../../../packages/feature/src";

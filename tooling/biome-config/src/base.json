@@ -78,7 +78,7 @@
         "packages/errors/**",
         "packages/content/**",
         "packages/asset/**",
-        "apps/web/src/**"
+        "apps/web/*/src/**"
       ],
       "linter": {
         "rules": {
@@ -105,7 +105,7 @@
       }
     },
     {
-      "includes": ["apps/web/src/server/**", "**/*.server.ts"],
+      "includes": ["apps/web/*/src/server/**", "**/*.server.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -115,7 +115,7 @@
       }
     },
     {
-      "includes": ["apps/*/src/env.ts"],
+      "includes": ["apps/*/src/env.ts", "apps/web/*/src/env.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -138,11 +138,15 @@
         "apps/*/*.config.mts",
         "apps/*/*.config.js",
         "apps/*/*.config.mjs",
+        "apps/web/*/*.config.ts",
+        "apps/web/*/*.config.mts",
+        "apps/web/*/*.config.js",
+        "apps/web/*/*.config.mjs",
         "packages/*/script/**",
-        "apps/web/tests/smoke/support/server.ts",
+        "apps/web/*/tests/smoke/support/server.ts",
         "packages/composition/tests/support/config.ts",
         "packages/infrastructure/tests/support/database.ts",
-        "apps/web/cluster.mjs",
+        "apps/web/*/cluster.mjs",
         "tooling/scripts/boot-smoke.mjs",
         "tooling/scripts/check-architecture.mjs"
       ],

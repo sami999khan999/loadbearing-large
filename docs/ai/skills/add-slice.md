@@ -34,8 +34,8 @@ This page is the run book: what to write, what to check, what to commit.
    | queries | `packages/query/src/rbac/role.queries.ts` |
    | copy | `packages/content/src/message/{en,bn}/role.ts` |
    | components | `packages/feature/src/rbac/` |
-   | router | `apps/web/src/server/orpc/role.router.ts` |
-   | route | `apps/web/src/route/(app)/_authenticated/settings/roles.tsx` |
+   | router | `apps/web/tanstack/src/server/orpc/role.router.ts` |
+   | route | `apps/web/tanstack/src/route/(app)/_authenticated/settings/roles.tsx` |
 
 3. Decide the subject noun. It is singular, kebab-case in paths, and the **same word in every
    package** — `contracts/src/lead/`, `application/src/lead/`, `query/src/lead/`,
@@ -192,7 +192,7 @@ src/server/orpc/app.router.ts          mount it — the shape mirrors `contract`
 ### 12 — Route + wiring
 
 ```
-apps/web/src/route/(app)/_authenticated/<subject>/    compose the components
+apps/web/tanstack/src/route/(app)/_authenticated/<subject>/    compose the components
 packages/composition/src/container/container.ts  expose the new use-cases
 ```
 
@@ -218,7 +218,7 @@ working, not a bug.
 
 ```bash
 pnpm build:packages
-pnpm --filter @loadbearing/web build
+pnpm --filter @loadbearing/web-tanstack build
 pnpm check architecture      # a "○ skipped" line is unverified, not passed
 pnpm typecheck && pnpm lint && pnpm test
 ```

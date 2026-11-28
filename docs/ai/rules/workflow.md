@@ -6,7 +6,7 @@ description: The commands, what to run before claiming a change is done, the com
 # Working in this repo
 
 ```bash
-pnpm dev [web|worker|realtime]   # builds packages once, then the apps (all, or one)
+pnpm dev [web-tanstack|worker|realtime] # builds packages once, then the apps (all, or one)
 pnpm build | typecheck | lint | format | test | clean
 pnpm check [architecture|contrast|comments|deps|repo]   # no name: every gate, CI's order
 pnpm infra up [profile…]          # core alone, or any of analytics sharded replica cold-tier;
@@ -14,7 +14,7 @@ pnpm infra up [profile…]          # core alone, or any of analytics sharded re
 pnpm db generate | migrate | studio | partitions
 pnpm seed:prod                    # platform organization, its roles, and every docs tree
 pnpm seed:dev                     # the same, plus a verified local platform admin
-pnpm smoke [web]                  # wiring check against live containers
+pnpm smoke [web-tanstack]         # wiring check against live containers
 pnpm ops <task> [args]            # platform-grant <email> · queue-replay <queue> [job] ·
                                   # ai-reindex [--adopt|--docs] · ch-migrate · doc-rerender ·
                                   # doc-bench · auth-tables · assistant-load
@@ -32,8 +32,8 @@ scripts live in each package's `script/`, never at its root (§26).
 
 ## Before you claim a change is done
 
-1. **On a clean clone:** `pnpm build:packages && pnpm --filter @loadbearing/web build` first —
-   `apps/web/src/route-tree.gen.ts` is generated and gitignored, and without it every route file
+1. **On a clean clone:** `pnpm build:packages && pnpm --filter @loadbearing/web-tanstack build` first —
+   `apps/web/tanstack/src/route-tree.gen.ts` is generated and gitignored, and without it every route file
    fails typecheck with an unrelated-looking error.
 2. **`pnpm check architecture`.** The barrel check needs `build:packages` and the bundle check needs
    the web build; without them they print `○ skipped`, which under `CI=true` fails. **A skip is

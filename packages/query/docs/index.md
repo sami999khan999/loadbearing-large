@@ -93,7 +93,7 @@ It takes a **constructed** `ApiClient`, never a base URL, so the server can hand
 transport and the browser an HTTP one:
 
 ```ts
-// apps/web/src/router.tsx — the plugin removes the branch that does not apply,
+// apps/web/tanstack/src/router.tsx — the plugin removes the branch that does not apply,
 // along with its imports, which is what keeps the container out of the browser.
 const transport = createIsomorphicFn()
   .client(() => ApiClient.overHttp(Endpoint.rpc, new CookieAuthStrategy()))

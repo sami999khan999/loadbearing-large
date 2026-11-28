@@ -20,7 +20,7 @@ of these sit on, which is the thing to notice.
 ## 1. `Authorizer.assert()`
 
 The only one on every path —
-[`application/docs/reference/authorizer.md`](../../../../packages/application/docs/reference/authorizer.md).
+[`application/docs/reference/authorizer.md`](../../../../../packages/application/docs/reference/authorizer.md).
 
 ## 2. `principalMiddleware`
 
@@ -36,7 +36,7 @@ unauthenticated on purpose and obvious in review.
 no `traceId` or scoped logger — and wraps `principalMiddleware`, so unauthenticated calls are logged like
 any failure. It declares the context it *requires* (`BuilderWithMiddlewares` has no `.middleware()`), and
 oRPC checks the chain supplies it. **`correlationMiddleware` runs first**, so even principal failures are
-correlated ([correlation](../../../../packages/observability/docs/reference/correlation.md)).
+correlated ([correlation](../../../../../packages/observability/docs/reference/correlation.md)).
 
 ## 3. `RouteGuard`
 

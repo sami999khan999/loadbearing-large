@@ -14,7 +14,7 @@ app mounts it: `apps/web` serves every procedure, and the stream process serves 
 | **Package** | `@loadbearing/api-server` (private, never published) |
 | **Entrypoint** | `src/index.ts` |
 | **Depends on** | `application`, `composition`, `contracts`, `errors`, `observability`, `@orpc/server` |
-| **Used by** | `apps/web`, through `apps/web/src/server/import.ts` |
+| **Used by** | `apps/web`, through `apps/web/tanstack/src/server/import.ts` |
 | **Environment** | Node only. Server-only in Biome's import ban, like `composition` |
 
 ```

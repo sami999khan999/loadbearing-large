@@ -1,9 +1,9 @@
 ---
-title: "@loadbearing/web"
+title: "@loadbearing/web-tanstack"
 description: The TanStack Start application. Thin, deletable and framework-shaped — every decision it makes is about the seam between a browser and the server graph, and no business logic lives here.
 ---
 
-# `@loadbearing/web`
+# `@loadbearing/web-tanstack`
 
 **This app answers one question: how does a browser reach the domain?** Routing, SSR, the oRPC
 transport, four server functions and a session snapshot. It renders from `packages/feature` and decides
@@ -11,13 +11,13 @@ via `packages/composition`, so a second shell (Tauri, mobile) replaces this pack
 
 | | |
 | --- | --- |
-| **Package** | `@loadbearing/web` (private, never published) |
+| **Package** | `@loadbearing/web-tanstack` (private, never published) |
 | **Entrypoint** | none — `vite build` produces `.output/`, and nothing imports this app |
 | **Depends on** | `@loadbearing/{api-client,content,contracts,feature,permissions,query,ui}` client-side; `@loadbearing/composition` server-side only |
 | **Environment** | both halves, separated by the server-only boundary |
 
 ```
-apps/web/
+apps/web/tanstack/
 ├── vite.config.ts
 ├── vitest.config.ts
 ├── src/

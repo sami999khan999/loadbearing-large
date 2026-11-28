@@ -1,5 +1,5 @@
 // **The second of this app's two outside surfaces**, and the only place under
-// `apps/web/src` allowed to name the server graph. See docs/reference/import-surfaces.md.
+// `apps/web/tanstack/src` allowed to name the server graph. See docs/reference/import-surfaces.md.
 
 // ── @loadbearing/api-server ──────────────────────────────────────────────────
 // The router half of the transport: every procedure builds on `authed`. The stream

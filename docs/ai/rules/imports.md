@@ -25,7 +25,7 @@ description: One entrypoint, barrels that name every export, the three import ru
   only `src/server/import.ts` may name `@loadbearing/composition` and what is under it.
 - **Three tooling-forced exemptions, each commented at the line:** `apps/*/src/env.ts` keeps its
   own imports (its server-only marker cannot be re-exported) · `@tanstack/react-router` is direct in
-  `apps/web/src/route/**` (the generator prepends its own `createFileRoute` import) ·
+  `apps/web/tanstack/src/route/**` (the generator prepends its own `createFileRoute` import) ·
   `@tanstack/react-start` and `/server` are direct in `server/*.fn.ts` (a re-exported `/server`
   entry fails import protection in the browser stub).
 - **`.js` extension on every relative import** — `apps/worker` is `NodeNext`.

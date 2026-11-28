@@ -24,9 +24,9 @@ Each refuses at boot a config that would fail later, elsewhere, silently:
   fail auth five minutes after boot, in the worker's log.
 - **`EMBEDDING_PROVIDER` other than `none` without `EMBEDDING_API_KEY`** — the first index fails auth. A
   set `OPENAI_API_KEY` (the pre-`AI.0` name) is refused too, rather than silently dropping to text search
-  ([embedding](../../../../packages/infrastructure/docs/reference/embedding.md)).
+  ([embedding](../../../../../packages/infrastructure/docs/reference/embedding.md)).
 - **`ASSISTANT_PROVIDER` other than `none`/`fake` without `ASSISTANT_API_KEY`** — the first question fails
-  ([assistant](../../../../packages/infrastructure/docs/reference/assistant.md)).
+  ([assistant](../../../../../packages/infrastructure/docs/reference/assistant.md)).
 - **An `http` `AUTH_URL` in production** (`FC.15`) — Better Auth marks the cookie `Secure` only over https.
   Loopback (`localhost`, `127.0.0.1`, `[::1]`) is allowed.
 
@@ -47,7 +47,7 @@ credential — which is why the rule above refuses them when `CLICKHOUSE_URL` is
 ## Values with a cap rather than a default
 
 - **`AUTH_COOKIE_CACHE_MAX_AGE_SECONDS` is capped** — raising it widens the revoke-to-stop gap
-  ([capability-cache](../../../../packages/auth/docs/reference/capability-cache.md)).
+  ([capability-cache](../../../../../packages/auth/docs/reference/capability-cache.md)).
 - **`AUTH_SECRET` has a length floor** — nowhere else checks.
 - **`EMAIL_FROM` has no default** — an unauthorised sender silently bounces or lands in spam.
 - **`APP_BASE_URL` ≠ `AUTH_URL`, deliberately** — the worker needs message links without an auth block.
@@ -76,7 +76,7 @@ absolute URLs via `import.meta.env`.
 ## `vite build` must not load `.env`
 
 `dev` and `preview` load the root `.env`; **`build` must not** (the missing flag in
-`apps/web/package.json` is deliberate). `.env`'s `NODE_ENV=development` makes `@vitejs/plugin-react` emit
+`apps/web/tanstack/package.json` is deliberate). `.env`'s `NODE_ENV=development` makes `@vitejs/plugin-react` emit
 `jsxDEV` into production — **500 on every page** (`jsxDEV is not a function`) while `/api/health` answers
 200, and every gate green. The build needs no config: `Env` is runtime, `Endpoint` derives from `location`.
 
@@ -89,7 +89,7 @@ the split — `DATABASE_URL` is node 0 and also the catalog.
 **Two boot rules:** indexes are contiguous from 1 (a gap would misplace every tenant on later nodes), and
 there is no `DATABASE_SHARD_0_URL` (a second name for the catalog pool). No range or key config —
 `shard_assignments` names each tenant's node, so a node is two variables and a placement decision
-([sharding](../../../../packages/infrastructure/docs/reference/sharding.md)).
+([sharding](../../../../../packages/infrastructure/docs/reference/sharding.md)).
 
 ## The six database variables, and which of them the pooler can see
 
@@ -104,13 +104,13 @@ deliberately differs from the worker's — 30 s versus 120 s.
 **Through the pooler, that variable is not what enforces the timeout.** `pg` sends it as a startup
 parameter, pgBouncer drops it, and `SHOW statement_timeout` reads `0`. Migration `0022`'s role
 setting is the floor, and `PgUnitOfWork` raises it per transaction with `SET LOCAL`. The full
-mechanism is in [`docs/infra/reference/pgbouncer.md`](../../../../docs/infra/reference/pgbouncer.md).
+mechanism is in [`docs/infra/reference/pgbouncer.md`](../../../../../docs/infra/reference/pgbouncer.md).
 
 ## The two realtime numbers are per process
 
 `REALTIME_MAX_STREAMS_PER_USER` (8) caps one person's concurrent streams — checked per process first,
 then across processes through stream leases (`26.6`,
-[realtime](../../../../packages/infrastructure/docs/reference/realtime.md)).
+[realtime](../../../../../packages/infrastructure/docs/reference/realtime.md)).
 `REALTIME_STREAM_MAX_AGE_SECONDS` (1800) is how long a stream lives before the client reconnects.
 
 The age limit releases unread channels, spread ±10 %; the client reopens within a second and is replayed

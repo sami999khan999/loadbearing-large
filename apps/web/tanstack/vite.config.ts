@@ -108,7 +108,7 @@ export default defineConfig(({ command }) => {
       //    convert undefined or null to object" while building the route manifest,
       //    naming neither the file nor the directory.
       // 2. These paths are relative to `srcDirectory` (`src`), not to the project root.
-      //    Writing `src/route` here produces `ENOENT … apps/web/src/src/route`.
+      //    Writing `src/route` here produces `ENOENT … apps/web/tanstack/src/src/route`.
       tanstackStart({
         router: {
           routesDirectory: "route",

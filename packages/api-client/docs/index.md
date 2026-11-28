@@ -119,7 +119,7 @@ router.
 
 ## Picking the transport is a build-time decision, not a runtime one
 
-`apps/web/src/router.tsx` chooses with `createIsomorphicFn`; the Start plugin removes the inapplicable
+`apps/web/tanstack/src/router.tsx` chooses with `createIsomorphicFn`; the Start plugin removes the inapplicable
 branch and its imports, keeping `createServerRpcClient` and the container graph out of the client
 bundle — proven by `check-architecture.mjs`'s bundle assertion.
 

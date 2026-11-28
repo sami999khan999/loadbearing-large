@@ -202,7 +202,7 @@ packages/infrastructure/
 ```
 
 A package or app root holds its manifest, tool configs (`*.config.*`, `vitest.setup.ts`), type
-shims (`*.d.ts`) and folders; `apps/web/cluster.mjs`, the production entry, is the one named
+shims (`*.d.ts`) and folders; `apps/web/tanstack/cluster.mjs`, the production entry, is the one named
 exception. `check-architecture` §26 fails on any other loose script, and on a `script/` the
 package's `tsconfig` does not include. That also keeps `process.env` and `console.log` out of
 `src/`: the lint exemption is one glob over `script/`, never a glob over library code.

@@ -77,10 +77,19 @@ function sourceDirs() {
     for (const name of readdirSync(apps)) {
       const dir = join(apps, name);
       if (existsSync(join(dir, "package.json"))) out.push(dir);
+      else out.push(...nestedApps(dir));
     }
   }
 
   return out;
+}
+
+// `apps/web/` holds one app per framework, so an app is one level deeper there.
+function nestedApps(group) {
+  if (!statSync(group).isDirectory()) return [];
+  return readdirSync(group)
+    .map((name) => join(group, name))
+    .filter((dir) => existsSync(join(dir, "package.json")));
 }
 
 // A generated file is not written by anyone, and `route-tree.gen.ts` asks in its own
@@ -192,12 +201,12 @@ assert("`application` does not log", (failures) => {
 // out by name: a gate that passes while the rule is broken, or a build that fails for
 // no reason. Change one, change the other.
 const ENV_EXEMPT = [
-  /^apps\/[^/]+\/src\/env\.ts$/,
+  /^apps\/(?:web\/)?[^/]+\/src\/env\.ts$/,
   // A repo, package or app root config — never one inside `src/`. The bare
   // `*.config.*` glob exempted `composition/src/container/container.config.ts` and
   // `auth/src/factory/auth.config.ts`, which are runtime code with a role suffix.
   /^[^/]+\.config\.(ts|mts|js|mjs)$/,
-  /^(packages|apps)\/[^/]+\/[^/]+\.config\.(ts|mts|js|mjs)$/,
+  /^(packages|apps|apps\/web)\/[^/]+\/[^/]+\.config\.(ts|mts|js|mjs)$/,
   // Every runnable script sits in `script/`, above `src/`, so a folder barrel can be
   // imported without executing one. §26 keeps them out of the package root.
   /^packages\/[^/]+\/script\/[^/]+\.(ts|mjs)$/,
@@ -206,10 +215,10 @@ const ENV_EXEMPT = [
   /^packages\/(composition|infrastructure)\/tests\/support\/(config|database)\.ts$/,
   // The web smoke's `globalSetup`: it spawns the built server, so it composes that
   // child's whole environment out of the one it was given.
-  /^apps\/web\/tests\/smoke\/support\/server\.ts$/,
+  /^apps\/web\/[^/]+\/tests\/smoke\/support\/server\.ts$/,
   // The production entry that forks the web workers: it sizes the pool before any app
   // code, and so before `env.ts`, has run.
-  /^apps\/web\/cluster\.mjs$/,
+  /^apps\/web\/[^/]+\/cluster\.mjs$/,
 ];
 
 assert("only `env.ts` reads `process.env`", (failures) => {
@@ -361,14 +370,15 @@ const ENV_FINGERPRINTS = [
 const ENTRY_FINGERPRINTS = ["সংরক্ষণ"];
 
 const CLIENT_OUTPUTS = [
-  "apps/web/.output/public/_build/assets",
-  "apps/web/dist/client/assets",
-  "apps/web/.output/public/assets",
+  "apps/web/tanstack/.output/public/_build/assets",
+  "apps/web/tanstack/dist/client/assets",
+  "apps/web/tanstack/.output/public/assets",
 ];
 
 assert("no server code in the client bundle", (failures) => {
   const dir = CLIENT_OUTPUTS.map((c) => join(ROOT, c)).find((c) => existsSync(c));
-  if (!dir) return "apps/web has no client build — run `pnpm --filter @loadbearing/web build`";
+  if (!dir)
+    return "apps/web/tanstack has no client build — run `pnpm --filter @loadbearing/web-tanstack build`";
 
   const assets = walk(dir, [".js", ".mjs", ".css"]);
 
@@ -381,10 +391,10 @@ assert("no server code in the client bundle", (failures) => {
   // The whole assertion is a grep over an artefact, so it is only worth as much as the
   // artefact is current. A green run against a bundle built before the edit under review
   // is how the client boundary was last reported clean while it was not.
-  const sources = walk(join(ROOT, "apps/web/src"), [".ts", ".tsx", ".css"]);
+  const sources = walk(join(ROOT, "apps/web/tanstack/src"), [".ts", ".tsx", ".css"]);
   if (newestMtime(sources) > newestMtime(assets)) {
     failures.push(
-      "apps/web/.output is older than apps/web/src — rebuild before trusting this assertion",
+      "apps/web/tanstack/.output is older than apps/web/tanstack/src — rebuild before trusting this assertion",
     );
     return null;
   }
@@ -802,8 +812,8 @@ const PATH_EXEMPT = [
   /^apps\/desktop/,
   /^apps\/api/,
   // A generated artefact, present only after a build.
-  /^apps\/web\/src\/route-tree\.gen\.ts$/,
-  /^apps\/web\/\.output\//,
+  /^apps\/web\/[^/]+\/src\/route-tree\.gen\.ts$/,
+  /^apps\/web\/[^/]+\/\.output\//,
   /\/dist\//,
   // Untracked by design.
   /^\.env$/,
@@ -1067,8 +1077,12 @@ assert("every package with tests typechecks them", (failures) => {
   let checked = 0;
 
   for (const base of roots.filter(existsSync)) {
-    for (const name of readdirSync(base)) {
+    const dirs = readdirSync(base).flatMap((name) => {
       const dir = join(base, name);
+      return existsSync(join(dir, "package.json")) ? [dir] : nestedApps(dir);
+    });
+
+    for (const dir of dirs) {
       if (!existsSync(join(dir, "tests"))) continue;
 
       const config = typecheckConfig(dir);
@@ -1447,12 +1461,12 @@ function schemaKeys() {
 
   const found = [];
 
-  for (const name of readdirSync(apps)) {
-    const file = join(apps, name, "src/env.ts");
+  for (const dir of sourceDirs().filter((d) => rel(d).startsWith("apps/"))) {
+    const file = join(dir, "src/env.ts");
     if (!existsSync(file)) continue;
 
     for (const key of readFileSync(file, "utf8").matchAll(/^\s{4}([A-Z][A-Z0-9_]*):\s/gm)) {
-      found.push({ app: name, key: key[1] ?? "" });
+      found.push({ app: rel(dir).slice("apps/".length), key: key[1] ?? "" });
     }
   }
 
@@ -1481,7 +1495,7 @@ function composeVariables() {
   return found;
 }
 
-// `WEB_PORT` is the one `.env.example` key compose does not read — `apps/web/vite.config.ts`
+// `WEB_PORT` is the one `.env.example` key compose does not read — `apps/web/tanstack/vite.config.ts`
 // does, and a config file is the other thing allowed to touch `process.env`.
 const NOT_A_SCHEMA_KEY_ELSEWHERE = new Set(["WEB_PORT"]);
 
@@ -1529,7 +1543,7 @@ assert("`.env.example` documents every key an app requires", (failures) => {
 const ROOT_ALLOWED = /(\.config\.(ts|mts|js|mjs)|\.d\.ts|^vitest\.setup\.ts)$/;
 // The production entry that forks the web workers: an app's entry, like `main.ts`, not a
 // script anyone runs by hand.
-const ROOT_ENTRIES = new Set(["apps/web/cluster.mjs"]);
+const ROOT_ENTRIES = new Set(["apps/web/tanstack/cluster.mjs"]);
 
 assert("runnable scripts live in `script/`, and `script/` is typechecked", (failures) => {
   const dirs = sourceDirs();
@@ -1711,7 +1725,7 @@ assert("every permission in the catalog gates a procedure", (failures) => {
 // an error naming shard 1 as its own missing predecessor.
 
 const SHARD_READERS = [
-  "apps/web/src/env.ts",
+  "apps/web/tanstack/src/env.ts",
   "apps/worker/src/env.ts",
   "apps/realtime/src/env.ts",
   "packages/infrastructure/script/shard-env.ts",
@@ -1780,9 +1794,8 @@ assert("the four shard readers run one algorithm", (failures) => {
 // `feature` and the apps: `ui` cannot name a widget, and the rest render nothing.
 function widgetPlacementFiles() {
   const dirs = [join(ROOT, "packages/feature/src")];
-  const apps = join(ROOT, "apps");
-  if (existsSync(apps)) {
-    for (const name of readdirSync(apps)) dirs.push(join(apps, name, "src"));
+  for (const dir of sourceDirs().filter((d) => rel(d).startsWith("apps/"))) {
+    dirs.push(join(dir, "src"));
   }
   return dirs.flatMap((dir) => walk(dir, [".tsx", ".ts"]));
 }
@@ -1884,7 +1897,7 @@ const STYLE_COLOUR =
 const CSS_COLOUR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklab|lab|lch|hwb)\(|\boklch\(/;
 
 assert("no colour outside the twelve", (failures) => {
-  const roots = ["packages/ui/src", "packages/feature/src", "apps/web/src"].map((dir) =>
+  const roots = ["packages/ui/src", "packages/feature/src", "apps/web/tanstack/src"].map((dir) =>
     join(ROOT, dir),
   );
 

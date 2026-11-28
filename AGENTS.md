@@ -32,7 +32,7 @@ pnpm check architecture            # what typecheck, lint and tests all miss
 pnpm typecheck && pnpm lint && pnpm test
 ```
 
-On a clean clone, `pnpm build:packages && pnpm --filter @loadbearing/web build` first. A `○ skipped`
+On a clean clone, `pnpm build:packages && pnpm --filter @loadbearing/web-tanstack build` first. A `○ skipped`
 line is unverified, not passed. Every other command is in
 [`docs/ai/rules/workflow.md`](docs/ai/rules/workflow.md).
 

@@ -25,9 +25,9 @@ const APPS = {
     started: '"event":"process.started"',
     stopped: '"event":"process.stopped"',
   },
-  web: {
-    entry: "apps/web/.output/server/index.mjs",
-    build: "pnpm --filter @loadbearing/web build",
+  "web-tanstack": {
+    entry: "apps/web/tanstack/.output/server/index.mjs",
+    build: "pnpm --filter @loadbearing/web-tanstack build",
     // Nitro's own line, and it means a module loaded — which is exactly what `T-032`
     // also meant while every page answered 500. The probe below is the real assertion.
     started: "Listening on:",

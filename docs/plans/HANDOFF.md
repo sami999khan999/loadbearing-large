@@ -22,7 +22,7 @@ cp .env.example .env            # first time only; then diff them, below
 pnpm infra up                    # postgres, pgbouncer, 2× redis, minio, mailpit, loki
 pnpm db migrate                  # every node; creates every tenant's partitions
 pnpm seed:dev                     # grants platform keys (incl. platform.account.*) to platform_admin
-pnpm build:packages && pnpm --filter @loadbearing/web build   # before typecheck: the route tree is generated
+pnpm build:packages && pnpm --filter @loadbearing/web-tanstack build   # before typecheck: the route tree is generated
 pnpm check architecture          # expect 32/32 with no "○ skipped"
 pnpm typecheck && pnpm lint && pnpm test
 pnpm dev                         # web on http://localhost:13000, Mailpit on :18025
@@ -86,7 +86,7 @@ Drive Playwright's cached Chromium (`~/.cache/ms-playwright/chromium-*/chrome-li
   empty until scrolled into view.
 - `/kitchen-sink` is dev only; production answers 404.
 - Production web listens on `PORT`, not `WEB_PORT`:
-  `PORT=13000 WEB_PROCESSES=1 pnpm --filter @loadbearing/web start` for benchmarks.
+  `PORT=13000 WEB_PROCESSES=1 pnpm --filter @loadbearing/web-tanstack start` for benchmarks.
 
 ## Rules and traps that cost time
 
@@ -96,7 +96,7 @@ Drive Playwright's cached Chromium (`~/.cache/ms-playwright/chromium-*/chrome-li
   ("`PgAccountRepository` …" is rejected), header ≤ 100 characters, one commit per layer. **A rejected
   commit leaves its files staged for the next one** — check `git diff --cached --quiet` first.
 - **The pre-push hook runs lint, `check architecture` and `check contrast`.** §8 fails "`.output` is
-  older than `src`" after any change under `apps/web/src` (even a `biome check --write` re-sort) —
+  older than `src`" after any change under `apps/web/tanstack/src` (even a `biome check --write` re-sort) —
   rebuild web right before pushing.
 - **Comments: `//`, two lines max (§14)** — a line above an existing two-line comment fails; rewrite.
 - **`pnpm test` stops at the first failing package**; run the rest with `pnpm --filter`.

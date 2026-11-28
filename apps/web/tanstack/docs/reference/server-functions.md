@@ -52,7 +52,7 @@ runs through the auth endpoint.
 viewer via `PrincipalBuilder` because `granted` spaces depend on who asks; `ReadPlatformDocUseCase`
 decides, and an unreadable space is the same `null` as a missing one. They are the one request placed
 without a principal of the organization read: `container.placedAt(platformOrganization, …)`
-([`doc.md`](../../../../packages/application/docs/reference/doc.md)). Each returns `cacheable` (no cookie,
+([`doc.md`](../../../../../packages/application/docs/reference/doc.md)). Each returns `cacheable` (no cookie,
 no credential), which the route's `headers` turns into `public, s-maxage=60` or `private, no-store` — the
 root serialises the session into every page, so only pages rendered for nobody may be shared.
 
@@ -93,7 +93,7 @@ hand-built privileged principal. In-process skips serialisation, nothing else.
   `realtime.stream.closed`: duration and frame count, once.
 
 > [!IMPORTANT]
-> **Never re-export oRPC's `EventPublisher`** from `apps/web/src/server/import.ts` — in-process fan-out
+> **Never re-export oRPC's `EventPublisher`** from `apps/web/tanstack/src/server/import.ts` — in-process fan-out
 > works on one replica and silently misses the rest.
 
 > [!NOTE]

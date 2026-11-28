@@ -4,7 +4,7 @@ import { defineConfig } from "vitest/config";
 
 // The repository root, not this package: a pnpm filter runs with the package as cwd. A
 // vitest config is a bin's argument rather than a `tsx` entrypoint, so it loads its own.
-const ENV_FILE = fileURLToPath(new URL("../../.env", import.meta.url));
+const ENV_FILE = fileURLToPath(new URL("../../../.env", import.meta.url));
 if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
 
 const required = (name: string): string => {

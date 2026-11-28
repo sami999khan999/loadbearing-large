@@ -27,7 +27,7 @@ const compose = (profiles, rest) =>
 /** @type {Step} */
 const BUILD_PACKAGES = { command: "pnpm", args: ["build:packages"] };
 
-const APPS = ["web", "worker", "realtime"];
+const APPS = ["web-tanstack", "worker", "realtime"];
 // `core`, alone, is the stack without the log pipeline; the others add to it, several at once.
 const PROFILES = ["core", "analytics", "sharded", "replica", "cold-tier"];
 
@@ -36,7 +36,15 @@ const TASKS = {
   dev: {
     "": () => [
       BUILD_PACKAGES,
-      { command: "pnpm", args: ["--filter", "./apps/*", "--parallel", "run", "dev"] },
+      {
+        command: "pnpm",
+        args: [
+          ...APPS.flatMap((app) => ["--filter", `@loadbearing/${app}`]),
+          "--parallel",
+          "run",
+          "dev",
+        ],
+      },
     ],
     ...Object.fromEntries(APPS.map((app) => [app, () => [BUILD_PACKAGES, run(app, "dev")]])),
   },
@@ -85,12 +93,12 @@ const TASKS = {
   },
   smoke: {
     "": () => [run("infrastructure", "smoke")],
-    web: () => [run("web", "smoke")],
+    "web-tanstack": () => [run("web-tanstack", "smoke")],
   },
 };
 
 // The commands `pnpm <area> <task> [args]` runs, in order. A task that takes no name is
-// keyed `""`, so `pnpm dev` and `pnpm dev web` are both one table lookup.
+// keyed `""`, so `pnpm dev` and `pnpm dev web-tanstack` are both one table lookup.
 /** @param {string} area @param {readonly string[]} argv @returns {readonly Step[]} */
 export function plan(area, argv) {
   const tasks = TASKS[area];

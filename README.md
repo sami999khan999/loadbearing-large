@@ -80,7 +80,7 @@ pnpm dev                                                       # web + worker + 
 Open **http://localhost:13000/sign-up**; the verification mail lands in Mailpit at
 **http://localhost:18025**.
 
-- **`.env`:** copy the template whole — `apps/web/src/env.ts` parses the full schema at load, so a
+- **`.env`:** copy the template whole — `apps/web/tanstack/src/env.ts` parses the full schema at load, so a
   missing key fails boot. Set a real `AUTH_SECRET` (`openssl rand -base64 32`); `change-me` is too
   short on purpose.
 - **Ports** are the well-known ones with a `1` in front, all in the root `.env` (the only env file).

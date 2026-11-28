@@ -13,14 +13,14 @@ The website and API server, built with TanStack Start (React, rendered on the se
 
 | | |
 |---|---|
-| Folder | `apps/web/` |
+| Folder | `apps/web/tanstack/` |
 | Files | 121 |
 | Uses | [API client](api-client.md), [API server](api-server.md), [Application (the business logic)](application.md), [Composition (the wiring)](composition.md), [Content](content.md), [Contracts](contracts.md), [Errors](errors.md), [Feature (the screens' building blocks)](feature.md), [Observability](observability.md), [Permissions](permissions.md), [Query (data fetching and caching)](query.md), [UI (the design system)](ui.md) |
 | Used by | nothing; it is a top-level program |
 
 ## Every file
 
-### `apps/web/`
+### `apps/web/tanstack/`
 
 | File | What it does |
 |---|---|
@@ -32,7 +32,7 @@ The website and API server, built with TanStack Start (React, rendered on the se
 | `vitest.smoke.config.ts` | Settings for the web smoke tests, run serially against a booted app and Mailpit. |
 | `web.d.ts` | Tells TypeScript that importing image and font files gives a URL string. |
 
-### `apps/web/src/`
+### `apps/web/tanstack/src/`
 
 | File | What it does |
 |---|---|
@@ -42,7 +42,7 @@ The website and API server, built with TanStack Start (React, rendered on the se
 | `start.ts` | Registers the one request middleware every response passes through, which adds the security headers. |
 | `router.tsx` | `getRouter`: builds the TanStack router for each request, with a fresh query cache, session, text and appearance, and sends what the server already loaded to the browser so nothing is fetched twice. |
 
-### `apps/web/src/route/`
+### `apps/web/tanstack/src/route/`
 
 | File | What it does |
 |---|---|
@@ -58,13 +58,13 @@ The website and API server, built with TanStack Start (React, rendered on the se
 | `__root.tsx` | The root of every page: the HTML shell, the stylesheet, the theme set before first paint, the session and text loaded once, and the providers every page uses. |
 | `llms[.]txt.ts` | `/llms.txt`: a list of every public doc page with a link to its Markdown, for AI agents. |
 
-### `apps/web/src/route/(app)/`
+### `apps/web/tanstack/src/route/(app)/`
 
 | File | What it does |
 |---|---|
 | `_authenticated.tsx` | The layout for every signed-in page: requires a session, then draws the header (menu, organization switcher, bell, account menu). |
 
-### `apps/web/src/route/(app)/_authenticated/`
+### `apps/web/tanstack/src/route/(app)/_authenticated/`
 
 | File | What it does |
 |---|---|
@@ -74,20 +74,20 @@ The website and API server, built with TanStack Start (React, rendered on the se
 | `notifications.tsx` | The `/notifications` page: the full inbox. |
 | `platform.tsx` | The layout for the super admin pages: the platform menu beside the page. |
 
-### `apps/web/src/route/(app)/_authenticated/messages/`
+### `apps/web/tanstack/src/route/(app)/_authenticated/messages/`
 
 | File | What it does |
 |---|---|
 | `$conversationId.tsx` | One conversation's page: messages, the composer and the typing notice, with its own live stream. |
 | `index.tsx` | The `/messages` page: your conversation list. |
 
-### `apps/web/src/route/(app)/_authenticated/organization/`
+### `apps/web/tanstack/src/route/(app)/_authenticated/organization/`
 
 | File | What it does |
 |---|---|
 | `new.tsx` | The `/organization/new` page: found a new organization. |
 
-### `apps/web/src/route/(app)/_authenticated/platform/`
+### `apps/web/tanstack/src/route/(app)/_authenticated/platform/`
 
 | File | What it does |
 |---|---|
@@ -101,7 +101,7 @@ The website and API server, built with TanStack Start (React, rendered on the se
 | `status.tsx` | The `/platform/status` page: system health, module kill switches and the replica switch. |
 | `storage.tsx` | The `/platform/storage` page: cold storage per organization, tenant export and delete. |
 
-### `apps/web/src/route/(app)/_authenticated/settings/`
+### `apps/web/tanstack/src/route/(app)/_authenticated/settings/`
 
 | File | What it does |
 |---|---|
@@ -114,39 +114,39 @@ The website and API server, built with TanStack Start (React, rendered on the se
 | `security.tsx` | The `/settings/security` page: password, two-factor, linked accounts and active sessions. |
 | `widgets.tsx` | The `/settings/widgets` page: an admin hides cards for everyone. |
 
-### `apps/web/src/route/(app)/doc/`
+### `apps/web/tanstack/src/route/(app)/doc/`
 
 | File | What it does |
 |---|---|
 | `index.tsx` | `/doc`: the organization's doc spaces as cards. |
 | `route.tsx` | The layout for `/doc`: a full-height docs screen without the app header, still behind sign-in. |
 
-### `apps/web/src/route/(app)/doc/$space/`
+### `apps/web/tanstack/src/route/(app)/doc/$space/`
 
 | File | What it does |
 |---|---|
 | `$.tsx` | One page of the organization's own docs, at `/doc/<space>/<page path>`. |
 
-### `apps/web/src/route/(app)/doc/manage/`
+### `apps/web/tanstack/src/route/(app)/doc/manage/`
 
 | File | What it does |
 |---|---|
 | `index.tsx` | `/doc/manage`: every space with its settings, grants (for the platform's own spaces) and a way into its pages. |
 
-### `apps/web/src/route/(app)/doc/manage/$spaceId/`
+### `apps/web/tanstack/src/route/(app)/doc/manage/$spaceId/`
 
 | File | What it does |
 |---|---|
 | `$pageId.tsx` | The page editor, beside its revision history. |
 | `index.tsx` | One space's page tree in the editor. |
 
-### `apps/web/src/route/(dev)/`
+### `apps/web/tanstack/src/route/(dev)/`
 
 | File | What it does |
 |---|---|
 | `kitchen-sink.tsx` | A developer page that shows every UI component in every theme, to spot unreadable colours. Not available in production builds. |
 
-### `apps/web/src/route/(shell)/`
+### `apps/web/tanstack/src/route/(shell)/`
 
 | File | What it does |
 |---|---|
@@ -158,62 +158,62 @@ The website and API server, built with TanStack Start (React, rendered on the se
 | `sign-up.tsx` | The `/sign-up` page, with Google first when configured, then the email form. |
 | `verify-email.tsx` | The page the email verification link lands on: verified, or why not. |
 
-### `apps/web/src/route/(shell)/docs/`
+### `apps/web/tanstack/src/route/(shell)/docs/`
 
 | File | What it does |
 |---|---|
 | `-cache.ts` | `DocCacheHeaders`: the cache headers for public docs pages: shared only when the visitor sent no cookie, fresh for a minute, then stale while one request refreshes it. |
 | `index.tsx` | `/docs`: the platform's public spaces, and granted ones the reader may open, as cards. Needs no sign-in. |
 
-### `apps/web/src/route/(shell)/docs/$space/`
+### `apps/web/tanstack/src/route/(shell)/docs/$space/`
 
 | File | What it does |
 |---|---|
 | `$.tsx` | One page of the platform's public or granted docs, at `/docs/<space>/<page path>`. Works signed out, with caching headers for shared caches. |
 
-### `apps/web/src/route/(shell)/invitation/`
+### `apps/web/tanstack/src/route/(shell)/invitation/`
 
 | File | What it does |
 |---|---|
 | `$token.tsx` | Where an invitation link lands: shows who invited you to what, and lets you sign in, sign up or accept. |
 
-### `apps/web/src/route/api/`
+### `apps/web/tanstack/src/route/api/`
 
 | File | What it does |
 |---|---|
 | `health.ts` | `/api/health`: the readiness check. Answers 503 while a database, Redis or the bucket is unreachable. |
 
-### `apps/web/src/route/api/auth/`
+### `apps/web/tanstack/src/route/api/auth/`
 
 | File | What it does |
 |---|---|
 | `$.ts` | Mounts Better Auth at `/api/auth/*` (sign-in, sign-up, sessions, organization switch and so on), with CORS for the desktop app. |
 
-### `apps/web/src/route/api/doc/`
+### `apps/web/tanstack/src/route/api/doc/`
 
 | File | What it does |
 |---|---|
 | `$.ts` | `/api/doc/<space>/<path>`: a public page's Markdown source, for "Open in ChatGPT / Claude" and AI agents. |
 
-### `apps/web/src/route/api/doc-image/`
+### `apps/web/tanstack/src/route/api/doc-image/`
 
 | File | What it does |
 |---|---|
 | `$.ts` | `/api/doc-image/...`: serves a doc image to whoever may read its page, by redirecting to a short-lived signed storage URL. |
 
-### `apps/web/src/route/api/doc-nav/`
+### `apps/web/tanstack/src/route/api/doc-nav/`
 
 | File | What it does |
 |---|---|
 | `$.ts` | `/api/doc-nav/<space>?v=<version>`: a platform space's full sidebar, cached forever per version for signed-out readers. |
 
-### `apps/web/src/route/api/rpc/`
+### `apps/web/tanstack/src/route/api/rpc/`
 
 | File | What it does |
 |---|---|
 | `$.ts` | Mounts the API at `/api/rpc/*`. |
 
-### `apps/web/src/server/`
+### `apps/web/tanstack/src/server/`
 
 | File | What it does |
 |---|---|
@@ -228,7 +228,7 @@ The website and API server, built with TanStack Start (React, rendered on the se
 | `rpc-transport.ts` | `serverTransport`: the in-process transport used by that client. |
 | `session.fn.ts` | Server function: who is signed in, their organizations, active organization, permissions and flags, and whether Google sign-in is on. Loaded once per page. |
 
-### `apps/web/src/server/orpc/`
+### `apps/web/tanstack/src/server/orpc/`
 
 | File | What it does |
 |---|---|
@@ -249,7 +249,7 @@ The website and API server, built with TanStack Start (React, rendered on the se
 | `role.router.ts` | Connects the role endpoints to their use-cases. Each endpoint is three lines with no logic. |
 | `widget.router.ts` | Connects the widget preference endpoints to their use-cases. |
 
-### `apps/web/src/store/`
+### `apps/web/tanstack/src/store/`
 
 | File | What it does |
 |---|---|
@@ -257,20 +257,20 @@ The website and API server, built with TanStack Start (React, rendered on the se
 | `article-html.store.ts` | `ArticleHtmlStore`: keeps a doc page's HTML out of the data sent to the browser (it is already in the page) and reads it back from the page instead. |
 | `session.store.ts` | `SessionStore`: the session snapshot carried from server to browser, including permissions and whether the active organization is the platform one. |
 
-### `apps/web/src/style/`
+### `apps/web/tanstack/src/style/`
 
 | File | What it does |
 |---|---|
 | `app.css` | The web app's stylesheet entry: pulls in the UI package's styles and tells Tailwind which files to scan. |
 
-### `apps/web/tests/`
+### `apps/web/tanstack/tests/`
 
 | File | What it does |
 |---|---|
 | `endpoint.spec.ts` | Tests `endpoint.ts`. |
 | `env.spec.ts` | Tests the cross-field rules in `env.ts`. |
 
-### `apps/web/tests/route/`
+### `apps/web/tanstack/tests/route/`
 
 | File | What it does |
 |---|---|
@@ -279,7 +279,7 @@ The website and API server, built with TanStack Start (React, rendered on the se
 | `redirect.spec.ts` | Tests `-redirect.ts`: a sign-in redirect can never point to another site. |
 | `routes.spec.ts` | Tests that every route file maps to a path declared in the shared route table. |
 
-### `apps/web/tests/server/`
+### `apps/web/tanstack/tests/server/`
 
 | File | What it does |
 |---|---|
@@ -287,20 +287,20 @@ The website and API server, built with TanStack Start (React, rendered on the se
 | `security-headers.spec.ts` | Tests `security-headers.ts`. |
 | `realtime.stream.spec.ts` | Tests that the live stream keeps its database placement and error handling for every frame. |
 
-### `apps/web/tests/smoke/`
+### `apps/web/tanstack/tests/smoke/`
 
 | File | What it does |
 |---|---|
 | `stream.smoke.spec.ts` | Smoke test against the running apps: sign up through the web app, open a live stream on the realtime app, receive a message caused by another request, and check the web app no longer serves streams. |
 
-### `apps/web/tests/smoke/support/`
+### `apps/web/tanstack/tests/smoke/support/`
 
 | File | What it does |
 |---|---|
 | `server.ts` | Starts the built worker, web app and realtime app for the smoke tests and cleans up the accounts they created. |
 | `stack.ts` | The smoke run's connection details. |
 
-### `apps/web/tests/store/`
+### `apps/web/tanstack/tests/store/`
 
 | File | What it does |
 |---|---|
@@ -308,14 +308,14 @@ The website and API server, built with TanStack Start (React, rendered on the se
 | `article-html.store.spec.ts` | Tests `article-html.store.ts`. |
 | `session.store.spec.ts` | Tests `session.store.ts`. |
 
-### `apps/web/docs/`
+### `apps/web/tanstack/docs/`
 
 | File | What it does |
 |---|---|
 | `index.md` | The TanStack Start application. Thin, deletable and framework-shaped — every decision it makes is about the seam between a browser and the server graph, and no business logic lives here. |
 | `meta.json` | Sidebar order. |
 
-### `apps/web/docs/reference/`
+### `apps/web/tanstack/docs/reference/`
 
 | File | What it does |
 |---|---|

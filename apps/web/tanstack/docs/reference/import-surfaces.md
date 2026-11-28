@@ -13,8 +13,8 @@ the server-only boundary:
 | `src/import.ts` | the client-safe workspace packages, React, `@tanstack/react-query`, `createRouter`, zod | anything |
 | `src/server/import.ts` | `@loadbearing/composition`, `@loadbearing/application` and the vendor SDKs beneath them | `src/server/**` only |
 
-`apps/web/src/**` may not name `composition`, `application`, `auth`, `infrastructure` or their vendors;
-`apps/web/src/server/**` is exempt, since nothing reading it reaches a browser. **One surface would give
+`apps/web/tanstack/src/**` may not name `composition`, `application`, `auth`, `infrastructure` or their vendors;
+`apps/web/tanstack/src/server/**` is exempt, since nothing reading it reaches a browser. **One surface would give
 every route an edge into the server graph**, leaving bundle cleanliness to tree-shaking (what
 `check-architecture` §8 avoids depending on). `server/import.ts` lists what the transport touches; a
 server-only package on the client surface is the leak.

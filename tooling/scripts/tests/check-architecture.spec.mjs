@@ -1073,7 +1073,8 @@ describe("25 — .env.example documents every key an app requires", () => {
   function tree(example, schema) {
     return {
       ".env.example": example,
-      "apps/web/src/env.ts": `const Env = z.object({\n${schema}\n});\n`,
+      "apps/web/tanstack/package.json": PKG("web-tanstack"),
+      "apps/web/tanstack/src/env.ts": `const Env = z.object({\n${schema}\n});\n`,
     };
   }
 

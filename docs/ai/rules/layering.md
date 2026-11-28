@@ -32,7 +32,7 @@ errors → core → permissions · observability → contracts → asset · cont
 A Biome error inside `packages/{ui,feature,query,errors,content,asset}` and `apps/*/src`:
 `@loadbearing/{infrastructure,auth,composition,application,api-server}`, `drizzle-orm`, `pg`,
 `ioredis`, `bullmq`, `better-auth`. Cross via `@loadbearing/contracts`. The ban lifts in
-`apps/web/src/server/**` and any `*.server.ts` — those paths are the seam.
+`apps/web/tanstack/src/server/**` and any `*.server.ts` — those paths are the seam.
 
 `"use client"` appears **only** in `ui`, `query`, `feature`; on an isomorphic package it breaks SSR
 of translated copy and authorization.

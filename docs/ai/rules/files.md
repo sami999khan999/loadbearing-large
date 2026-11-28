@@ -23,7 +23,7 @@ description: Kebab-case everywhere, the closed set of role suffixes, one class p
 - **No layer role → plain kebab-case:** `permission-registry.ts`, `clock.ts`.
 - **Two exemptions to subject-first:** use-cases lead with the verb (`reactivate-task.use-case.ts`);
   implementations lead with the technology (`pg-vector.store.ts`, `loki-log.reader.ts`).
-- **Framework-dictated filenames win.** In `apps/web/src/route/` TanStack's conventions apply — a
+- **Framework-dictated filenames win.** In `apps/web/tanstack/src/route/` TanStack's conventions apply — a
   `-` prefix marks a file as *not* a route.
 - **Banned:** `utils.ts`, `helpers.ts`, `common.ts`, `misc.ts`. A barrel re-exports, never holds logic.
 - **Tests mirror `src/` and never live in it:** `src/error/app.error.ts` →
