@@ -32,6 +32,19 @@ export const platformPermissions = {
     label: "Change mail servers",
     requires: ["platform.mail.read"],
   },
+  // Provider keys, models and limits for the assistant, embeddings and Google sign-in.
+  // Read never returns a key; manage replaces one, so it is a credential change.
+  "platform.settings.read": {
+    scope: "platform",
+    module: "platform",
+    label: "View AI and sign-in settings",
+  },
+  "platform.settings.manage": {
+    scope: "platform",
+    module: "platform",
+    label: "Change AI provider keys, models and sign-in credentials",
+    requires: ["platform.settings.read"],
+  },
   "platform.analytics.read": {
     scope: "platform",
     module: "platform",
