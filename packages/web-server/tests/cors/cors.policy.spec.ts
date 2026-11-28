@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { CorsPolicy } from "../../src/cors/cors.policy.js";
 
-const cors = new CorsPolicy(["http://localhost:13000", "tauri://localhost"]);
-
 const ALLOWED = "http://localhost:13000";
 const DESKTOP = "tauri://localhost";
 const HOSTILE = "https://evil.example";
+
+// The allowlist `AUTH_TRUSTED_ORIGINS` would hold: this app, and the desktop shell.
+const cors = new CorsPolicy([ALLOWED, DESKTOP]);
 
 function preflightFrom(origin: string | null): Response {
   const headers = origin === null ? undefined : { origin };
