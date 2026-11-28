@@ -24,6 +24,7 @@ type Label =
   | "platform.nav.shards"
   | "platform.nav.workers"
   | "platform.nav.mail"
+  | "platform.nav.settings"
   | "platform.nav.accounts"
   | "platform.nav.entitlements"
   | "platform.nav.flags"
@@ -73,6 +74,11 @@ const PAGES: readonly Item[] = Object.freeze([
     href: ROUTES.platform.mail,
     permission: PLATFORM_ROUTE_PERMISSION.mail,
     label: "platform.nav.mail",
+  },
+  {
+    href: ROUTES.platform.settings,
+    permission: PLATFORM_ROUTE_PERMISSION.settings,
+    label: "platform.nav.settings",
   },
   {
     href: ROUTES.platform.accounts,

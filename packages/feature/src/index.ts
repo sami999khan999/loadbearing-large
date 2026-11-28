@@ -157,6 +157,7 @@ export {
   PlanList,
   PlatformNav,
   type PlatformNavProps,
+  PlatformSettingsForm,
   PlatformStatusPanel,
   ProjectionGapsPanel,
   ProjectionPolicyForm,
