@@ -5,26 +5,19 @@ import { useMemo } from "../client/import.js";
 import { useMessages } from "../i18n/index.js";
 import {
   Button,
-  type CapabilitySet,
   EmptyState,
-  type FlagKey,
-  MemberQueries,
   type NavItem,
-  type QueryRuntime,
   type ReactNode,
   useApiClient,
   WIDGET_COPY,
   WidgetMutations,
-  type WidgetPreferencesDto,
-  WidgetQueries,
   WidgetRegistry,
   ZONE_COPY,
   Zone,
-  type ZoneWidgetKey,
 } from "../import.js";
 import { MemberCount } from "../member/index.js";
 import { ModuleNav, type ModuleNavProps } from "../nav/index.js";
-import { DISMISSAL, HiddenWidgetList, useWidgetPreferences, widgetFacts } from "../widget/index.js";
+import { DISMISSAL, HiddenWidgetList, useWidgetPreferences } from "../widget/index.js";
 
 import {
   type DashboardWidgetKey,

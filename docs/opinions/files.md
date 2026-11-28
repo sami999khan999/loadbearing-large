@@ -83,7 +83,8 @@ avoids the class of problem; `forceConsistentCasingInFileNames` catches what sli
 | `.client.ts` | `account.client.ts` | `AccountClient` |
 | `.queries.ts` | `member.queries.ts` | `MemberQueries` |
 | `.mutations.ts` | `session.mutations.ts` | `SessionMutations` |
-| `.fn.ts` | `session.fn.ts` | a TanStack server function |
+| `.fn.ts` | `session.fn.ts` | a server function: TanStack's `createServerFn`, or a Next `"use server"` file |
+| `.screen.tsx` | `roles.screen.tsx` | a Next page's client half, beside the `page.tsx` that loads it |
 | `.server.ts` | `container.server.ts` | anything the server-only ban exempts by name |
 
 **The set is closed, and that is the point.** A role on neither table is a plain kebab-case file or
@@ -117,7 +118,9 @@ Strip the role suffix, kebab-case the rest, append `.<role>.ts`: `ReactivateTask
 
 `$goalId.tsx`, `-guard.ts`, `rpc.$.ts`, `vite.config.ts`, `drizzle.config.ts`, `tsup.config.ts`. In
 `apps/web/tanstack/src/route/`, TanStack's conventions are load-bearing — a `-` prefix marks a file as *not* a
-route.
+route. In `apps/web/next/src/app/`, Next's are: `page.tsx`, `layout.tsx`, `route.ts`, `error.tsx`,
+`not-found.tsx`, a `[param]` or `(group)` folder, and `src/proxy.ts`. Anything else in a route folder is
+not a route, so a page's client half sits beside it as `<subject>.screen.tsx`.
 
 ## Banned filenames
 

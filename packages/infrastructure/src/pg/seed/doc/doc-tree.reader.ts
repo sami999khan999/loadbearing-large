@@ -159,7 +159,7 @@ const SPACES: readonly SpaceSpec[] = Object.freeze([
     title: "Tooling",
     icon: "key",
     group: "tooling",
-    order: ["scripts", "biome-config", "eslint-config", "tsconfig"],
+    order: ["scripts", "web-smoke", "biome-config", "eslint-config", "tsconfig"],
     description:
       "The configuration every package extends and the repository's own scripts: none of it ships.",
     intro: [

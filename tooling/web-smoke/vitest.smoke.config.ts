@@ -4,7 +4,7 @@ import { defineConfig } from "vitest/config";
 
 // The repository root, not this package: a pnpm filter runs with the package as cwd. A
 // vitest config is a bin's argument rather than a `tsx` entrypoint, so it loads its own.
-const ENV_FILE = fileURLToPath(new URL("../../../.env", import.meta.url));
+const ENV_FILE = fileURLToPath(new URL("../../.env", import.meta.url));
 if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
 
 const required = (name: string): string => {
@@ -20,15 +20,14 @@ const optional = (name: string): string | undefined => process.env[name] || unde
 const MAILPIT_DEFAULT = "http://localhost:18025";
 
 export default defineConfig({
-  resolve: { conditions: ["development"] },
   test: {
-    include: ["tests/smoke/**/*.smoke.spec.ts"],
+    include: ["tests/**/*.smoke.spec.ts"],
     // Serially: every file here signs somebody up, and two of them racing on the same
     // Mailpit inbox is a flake that only reproduces on a fast machine.
     fileParallelism: false,
     // Boots the built server, the worker and the stream process, and sweeps what the run
-    // created, in the same database `pnpm test` uses — see `tests/smoke/support/`.
-    globalSetup: ["tests/smoke/support/server.ts"],
+    // created, in the same database `pnpm test` uses — see `tests/support/`.
+    globalSetup: ["tests/support/server.ts"],
     // A real sign-up is a mail job, a worker poll and an SMTP round trip.
     testTimeout: 60_000,
     hookTimeout: 120_000,

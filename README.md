@@ -41,7 +41,7 @@ two Redis instances · S3 · stdout → Loki · ClickHouse behind a driver flag
 | Layer | Choice |
 |---|---|
 | **Web** | TanStack Start · React 19 · Tailwind 4 · oRPC |
-| **Processes** | `apps/web` · `apps/worker` · `apps/realtime` |
+| **Processes** | one web app — `apps/web/tanstack` or `apps/web/next` · `apps/worker` · `apps/realtime` |
 | **Database** | Postgres + pgvector · Drizzle ORM · pgBouncer · read replica |
 | **Cache & queue** | Two Redis instances, deliberately separate · BullMQ |
 | **Storage** | S3 (MinIO locally), with a `cold/` tier for archived partitions |

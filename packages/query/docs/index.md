@@ -181,12 +181,13 @@ Keys and options never name a transport.
 | Scenario | Changes in this package |
 | --- | --- |
 | TanStack Start + oRPC (today) | — |
+| Next.js + oRPC (today, beside it) | — — a server component calls a query factory to prefetch, since `"use client"` is per file |
 | NestJS + oRPC | nothing — `ApiClient` swaps its link |
 | NestJS + plain REST | nothing — `ApiClient` gets a REST transport |
 | Tauri desktop | imports it unchanged |
 | `apps/worker`, a CLI | does not import it at all |
 
-**SSR router integration stays in `apps/web`** — `routerWithQueryClient` needs the forbidden router
+**SSR router integration stays in each web app** — `routerWithQueryClient` needs the forbidden router
 package, so `query` exports the factory and the app wires it, deliberately: routing is what the desktop
 shell replaces.
 

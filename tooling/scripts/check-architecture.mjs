@@ -217,7 +217,7 @@ const ENV_EXEMPT = [
   /^packages\/(composition|infrastructure)\/tests\/support\/(config|database)\.ts$/,
   // The web smoke's `globalSetup`: it spawns the built server, so it composes that
   // child's whole environment out of the one it was given.
-  /^apps\/web\/[^/]+\/tests\/smoke\/support\/server\.ts$/,
+  /^tooling\/web-smoke\/tests\/support\/server\.ts$/,
   // The production entry that forks the web workers: it sizes the pool before any app
   // code, and so before `env.ts`, has run.
   /^apps\/web\/[^/]+\/cluster\.mjs$/,
@@ -1856,6 +1856,69 @@ assert("both web apps read one environment", (failures) => {
   const [first, second] = bodies;
   if (first && second && first.body !== second.body) {
     failures.push(`${second.file} differs from ${first.file} below the server-only marker`);
+  }
+  return null;
+});
+
+// ── 29c — both web apps serve the same paths ───────────────────────────────
+//
+// Two apps, one product: a page or endpoint added to one and not the other is a feature
+// that exists on one framework only. Compared as URL shapes — a parameter is `:` and a
+// catch-all `*` — so the two routers' file conventions do not matter.
+
+// Deliberate differences, each with its reason. Empty: the two apps are at parity.
+const WEB_PARITY_GAPS = new Map();
+
+// `createFileRoute("/(shell)/docs/$space/$")` → `/docs/:/*`. A layout collapses onto its
+// index, which the set below absorbs.
+function tanstackPaths(dir) {
+  const out = new Set();
+  for (const file of walk(dir, [".ts", ".tsx"])) {
+    if (/[\\/]-[^\\/]*$/.test(file) || file.endsWith(".gen.ts")) continue;
+    for (const match of readFileSync(file, "utf8").matchAll(/createFileRoute\("([^"]+)"\)/g)) {
+      const path = (match[1] ?? "")
+        .replace(/\/\([^)]*\)/g, "")
+        .replace(/\/_[^/]+/g, "")
+        .replace(/\/index$/, "")
+        .replace(/\/\$$/, "/*")
+        .replace(/\/\$[^/]+/g, "/:")
+        .replace(/\/$/, "");
+      out.add(path || "/");
+    }
+  }
+  return out;
+}
+
+// `app/(shell)/docs/[space]/[[...path]]/page.tsx` → `/docs/:/*`.
+function nextPaths(dir) {
+  const out = new Set();
+  for (const file of walk(dir, [".ts", ".tsx"])) {
+    if (!/[\\/](page\.tsx|route\.ts)$/.test(file)) continue;
+    const segments = relative(dir, dirname(file))
+      .split(/[\\/]/)
+      .filter((segment) => segment && !/^\(.*\)$/.test(segment))
+      .map((segment) => (/^\[\[?\.\.\./.test(segment) ? "*" : /^\[/.test(segment) ? ":" : segment));
+    out.add(`/${segments.join("/")}`);
+  }
+  return out;
+}
+
+assert("both web apps serve the same paths", (failures) => {
+  const tanstack = join(ROOT, "apps/web/tanstack/src/route");
+  const next = join(ROOT, "apps/web/next/src/app");
+  if (!existsSync(tanstack) || !existsSync(next)) return "fewer than two web apps to compare";
+
+  const left = tanstackPaths(tanstack);
+  const right = nextPaths(next);
+  for (const path of left) {
+    if (!right.has(path) && !WEB_PARITY_GAPS.has(path)) {
+      failures.push(`${path}: served by apps/web/tanstack, not by apps/web/next`);
+    }
+  }
+  for (const path of right) {
+    if (!left.has(path) && !WEB_PARITY_GAPS.has(path)) {
+      failures.push(`${path}: served by apps/web/next, not by apps/web/tanstack`);
+    }
   }
   return null;
 });

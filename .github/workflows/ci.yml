@@ -223,11 +223,13 @@ jobs:
       # process, which alone serves `realtime.*`.
       - run: pnpm --filter @loadbearing/worker build
       - run: pnpm --filter @loadbearing/web-tanstack build
+      - run: pnpm --filter @loadbearing/web-next build
       - run: pnpm --filter @loadbearing/realtime build
 
       # Here rather than in a job of its own: this is the only one with Mailpit up, and
-      # the sign-up leg is not worth having without it.
+      # the sign-up leg is not worth having without it. One suite, once per web app.
       - run: pnpm smoke web-tanstack
+      - run: pnpm smoke web-next
 
       - name: Container logs
         if: failure()

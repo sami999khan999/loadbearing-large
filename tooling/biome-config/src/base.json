@@ -146,11 +146,12 @@
         "apps/web/*/*.config.mjs",
         "packages/*/script/**",
         "apps/web/*/script/**",
-        "apps/web/*/tests/smoke/support/server.ts",
+        "tooling/web-smoke/tests/support/server.ts",
         "packages/composition/tests/support/config.ts",
         "packages/infrastructure/tests/support/database.ts",
         "apps/web/*/cluster.mjs",
         "tooling/scripts/boot-smoke.mjs",
+        "tooling/web-smoke/*.config.ts",
         "tooling/scripts/check-architecture.mjs"
       ],
       "linter": {

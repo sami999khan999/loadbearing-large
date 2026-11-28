@@ -8,7 +8,6 @@
     "build": "node script/next.mjs build && node script/standalone.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "smoke": "vitest run -c vitest.smoke.config.ts --passWithNoTests",
     "clean": "rimraf .next",
     "start": "node --env-file-if-exists=../../../.env cluster.mjs"
   },

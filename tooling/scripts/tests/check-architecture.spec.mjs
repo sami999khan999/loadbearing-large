@@ -143,7 +143,7 @@ describe("the fixture harness", () => {
   it("reports every assertion, and none of them fails on a clean tree", async () => {
     const results = await run();
 
-    expect(results).toHaveLength(35);
+    expect(results).toHaveLength(36);
     for (const { name, status } of results) {
       expect(status, `${name} failed on the base fixture`).not.toBe("✗");
     }
@@ -356,6 +356,60 @@ describe('7 — "use client" is per file in the client packages', () => {
       }),
       NAME,
       "lost its",
+    );
+  });
+});
+
+describe("29b — both web apps read one environment", () => {
+  const NAME = "both web apps read one environment";
+  const BODY = "\n\nconst Schema = z.object({\n    DATABASE_URL: z.url(),\n});\n";
+
+  it("passes two files that differ only in the marker above the first blank line", async () => {
+    passes(
+      await run({
+        "apps/web/tanstack/src/env.ts": `import "@tanstack/react-start/server-only";${BODY}`,
+        "apps/web/next/src/env.ts": `import "server-only";${BODY}`,
+      }),
+      NAME,
+    );
+  });
+
+  it("catches a key one app's schema has and the other's does not", async () => {
+    fails(
+      await run({
+        "apps/web/tanstack/src/env.ts": `import "@tanstack/react-start/server-only";${BODY}`,
+        "apps/web/next/src/env.ts": `import "server-only";${BODY.replace("z.url(),", "z.url(),\n    EXTRA: z.string(),")}`,
+      }),
+      NAME,
+      "differs from",
+    );
+  });
+});
+
+describe("29c — both web apps serve the same paths", () => {
+  const NAME = "both web apps serve the same paths";
+  const ROUTE = (id) => `export const Route = createFileRoute("${id}")({});\n`;
+
+  it("passes a TanStack route and a Next page with the same shape", async () => {
+    passes(
+      await run({
+        "apps/web/tanstack/src/route/(app)/_authenticated/docs/$space/$.tsx": ROUTE(
+          "/(app)/_authenticated/docs/$space/$",
+        ),
+        "apps/web/next/src/app/(app)/docs/[space]/[[...path]]/page.tsx": "export default 1;\n",
+      }),
+      NAME,
+    );
+  });
+
+  it("catches a page one app serves and the other does not", async () => {
+    fails(
+      await run({
+        "apps/web/tanstack/src/route/(app)/roles.tsx": ROUTE("/(app)/roles"),
+        "apps/web/next/src/app/(app)/members/page.tsx": "export default 1;\n",
+      }),
+      NAME,
+      "/roles: served by apps/web/tanstack, not by apps/web/next",
     );
   });
 });

@@ -27,7 +27,8 @@ a rule with no judgement call is never litigated in review.
 
 **An app's root is closed too, except for files the framework resolves by name:** `main.ts` (the
 worker entrypoint), `env.ts` (the only place `process.env` is read — `check-architecture` §3 names the
-path), and in `apps/web` `router.tsx`, `endpoint.ts` and the generated `route-tree.gen.ts`.
+path), in `apps/web/tanstack` `router.tsx`, `start.ts` and the generated `route-tree.gen.ts`, and in
+`apps/web/next` `proxy.ts`, which Next resolves by name.
 `worker-bootstrap.ts` and `system-principal.ts` sat loose until someone asked what kind of thing they
 were; they are `bootstrap/` — what the process assembles before it starts working.
 

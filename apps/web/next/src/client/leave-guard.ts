@@ -10,9 +10,8 @@ export interface LeaveGuard {
   readonly reset: () => void;
 }
 
-// TanStack's `useBlocker` for an editor with unsaved work. Next has no blocker, so a click
-// on an in-app link is caught before the router sees it, and closing the tab asks too.
-// Back and forward are not caught: see apps/web/next/docs/reference/data-loading.md.
+// TanStack's `useBlocker` for unsaved work: an in-app link click is caught before Next's
+// router sees it, and a tab close asks. Back and forward are not: docs/reference/data-loading.md.
 export function useLeaveGuard(dirty: boolean): LeaveGuard {
   const router = useRouter();
   const [pending, setPending] = useState<string | null>(null);

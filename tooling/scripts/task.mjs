@@ -95,8 +95,9 @@ const TASKS = {
   },
   smoke: {
     "": () => [run("infrastructure", "smoke")],
-    "web-tanstack": () => [run("web-tanstack", "smoke")],
-    "web-next": () => [run("web-next", "smoke")],
+    // One shared suite, booting whichever web app is named: see tooling/web-smoke.
+    "web-tanstack": () => [run("web-smoke", "smoke:tanstack")],
+    "web-next": () => [run("web-smoke", "smoke:next")],
   },
 };
 

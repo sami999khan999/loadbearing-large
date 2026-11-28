@@ -110,7 +110,7 @@ under a separator per source, workspace packages before npm.
   `import.ts` alone — e.g. the ban on `application` importing `HTTP_STATUS` is checked at the one
   line that could introduce it.
 
-### Apps have one too, and `apps/web` has two
+### Apps have one too, and a web app has two or three
 
 The rule is about a `src/` tree. `apps/worker/src/import.ts` replaced `@loadbearing/composition`
 imported in ten files and `bullmq` in nine.
@@ -133,6 +133,15 @@ deleted):
 That is why the two `*.fn.ts` files read `~/import.ts`, not the server surface beside them: their
 graph is genuinely both, and `container.js` reaches them as a relative import inside the handler,
 which the compiler removes.
+
+### React's client API has its own surface
+
+**A Next server component may not import a module that imports `useState` — or `createContext`,
+`useEffect` and the rest — from React.** The build fails naming the hook. So in `ui`, `query`, `feature`
+and the Next app, React's client API is written once in `src/client/import.ts`, which opens with
+`"use client"`, and `src/import.ts` keeps only what both halves may read. A hook or component imports
+from both; a query factory or a registry from the first alone, which is what lets a server component
+call it. The TanStack app needs no third surface — Vite ignores the directive — and has none.
 
 ## `.js` extensions on every relative import
 

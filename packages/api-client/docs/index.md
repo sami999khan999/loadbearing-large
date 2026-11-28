@@ -108,6 +108,7 @@ other mutation.
 | Scenario | Changes here | Changes anywhere else |
 | --- | --- | --- |
 | TanStack Start + oRPC (today) | — | — |
+| Next.js + oRPC (today, beside it) | — | — |
 | NestJS + oRPC | `RPCLink` → `OpenAPILink` | none |
 | NestJS + plain REST | add a REST transport under `client/` | none |
 | Tauri desktop | `CookieAuthStrategy` → `BearerAuthStrategy` at one call site | none |

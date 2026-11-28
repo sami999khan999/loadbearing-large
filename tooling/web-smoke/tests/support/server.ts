@@ -1,13 +1,10 @@
 import { Client } from "pg";
-// A relative import across the repo, which `tests/` may do and `src/` may not: naming
-// `@loadbearing/scripts` would put a tooling package in an app's manifest.
+// A relative import within `tooling/`: `boot-app.mjs` is a sibling package's script, and
+// naming `@loadbearing/scripts` would add a manifest edge for one helper.
 // @ts-expect-error — a plain `.mjs` helper with no declaration file beside it.
-import { bootApp, freePort } from "../../../../../../tooling/scripts/boot-app.mjs";
+import { bootApp, freePort } from "../../../scripts/boot-app.mjs";
 
-const ROOT = new URL("../../../../../../", import.meta.url).pathname.replace(
-  /^\/([A-Za-z]:)/,
-  "$1",
-);
+const ROOT = new URL("../../../../", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 
 // Every address this suite creates. The sweep is keyed on it, so a run killed half way
 // through cannot leave a half-verified user for the next one to collide with.
@@ -51,6 +48,13 @@ const childEnv = (port: number): NodeJS.ProcessEnv => ({
   AUTH_TRUSTED_ORIGINS: `http://127.0.0.1:${port}`,
 });
 
+// Which web app the run boots: one per deployment, so the suite is run once for each.
+const WEB_ENTRY = {
+  tanstack: "apps/web/tanstack/.output/server/index.mjs",
+  next: "apps/web/next/.next/standalone/apps/web/next/server.js",
+} as const;
+const app = process.env.WEB_APP === "next" ? "next" : "tanstack";
+
 let startedAt = new Date();
 
 export default async function setup({
@@ -73,8 +77,8 @@ export default async function setup({
   booted.push(worker as Booted);
 
   const web = await bootApp({
-    entry: `${ROOT}apps/web/tanstack/.output/server/index.mjs`,
-    // The socket, not Nitro's "Listening on:" line: under vitest the child's pipes deliver
+    entry: `${ROOT}${WEB_ENTRY[app]}`,
+    // The socket, not the server's own line: under vitest the child's pipes deliver
     // nothing here, and a page that answers is the better signal anyway.
     ready: async () => (await fetch(`http://127.0.0.1:${port}/`)).ok,
     cwd: ROOT,
