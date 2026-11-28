@@ -35,7 +35,17 @@ what was seen and what to do.
   docs reading page was only checked for the 404 path. Publish one public space (`pnpm docs:publish`)
   and open `/docs/<space>` in both apps.
 
+- **Back and forward in the doc editor on Next.** `useLeaveGuard` asks before an in-app link or a
+  tab close leaves unsaved work, as TanStack's `useBlocker` does. Next has no navigation blocker, so
+  the browser's back and forward buttons leave without asking. Decide whether that matters enough to
+  build a `popstate` guard.
+
 ## Seen, not fixed
+
+- **`/sign-in?redirect=//evil.test` answers 500 on the TanStack app.** `validateSearch` rejects the
+  value, which is correct, but the rejection renders the error page with a 500. The Next app drops the
+  bad value and lands on `/`. Both refuse the open redirect; only the status differs. A `.catch(undefined)`
+  on `RedirectSearch.schema`'s `redirect` would give TanStack the same answer — check its spec first.
 
 - `packages/infrastructure/tests/vector/pg-vector.store.spec.ts` — "finds text with no vector, and
   lists it as stale for the active model" fails locally: `searchText` returns an extra, older row.
