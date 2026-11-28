@@ -1,3 +1,4 @@
+import { DocCachePolicy } from "~/import.js";
 import { type NextRequest, NextResponse, SecurityHeaderPolicy } from "~/server/import.js";
 import { PATH_HEADER } from "~/server/request-scope.js";
 
@@ -20,6 +21,14 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   const response = NextResponse.next({ request: { headers: forwarded } });
   for (const [name, value] of SecurityHeaderPolicy.of(await secure())) {
     if (!response.headers.has(name)) response.headers.set(name, value);
+  }
+  // The public docs, shared by a cache only when the request carried no credential — the
+  // same rule as the TanStack routes' `headers`. See docs/reference/security-headers.md.
+  if (request.nextUrl.pathname === "/docs" || request.nextUrl.pathname.startsWith("/docs/")) {
+    const shared = DocCachePolicy.isShared(request.headers);
+    for (const [name, value] of Object.entries(DocCachePolicy.pageHeaders(shared))) {
+      response.headers.set(name, value);
+    }
   }
   return response;
 }

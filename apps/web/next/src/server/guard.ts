@@ -1,4 +1,5 @@
 import {
+  ArticleHtmlStore,
   type ClientNamespace,
   type DehydratedState,
   dehydrate,
@@ -66,6 +67,8 @@ export class Guard {
       if (RouteAccess.hides(error)) notFound();
       throw error;
     }
-    return { messages: scope.messages.dehydrate(), queries: dehydrate(scope.queryClient) };
+    // Less each doc page's HTML, which the markup already carries: see article-html.store.
+    const queries = ArticleHtmlStore.strip(dehydrate(scope.queryClient));
+    return { messages: scope.messages.dehydrate(), queries };
   }
 }

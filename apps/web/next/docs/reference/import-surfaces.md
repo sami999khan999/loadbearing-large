@@ -18,8 +18,9 @@ imports `useState` from React — the build fails, naming the hook. `src/import.
 so it cannot carry React's client API, and `ui`, `query` and `feature` split theirs the same way
 (`packages/*/src/client/import.ts`).
 
-**`page.tsx` may read `server/import.ts`; a `*.screen.tsx` may not.** The screen is `"use client"`, so an
-edge from it into the server graph is the leak `check-architecture` §8 greps the bundle for.
+**`page.tsx` may read `server/import.ts`; a `*.screen.tsx` may not**, beyond an `import type` the compiler
+erases. The screen is `"use client"`, so a value edge from it into the server graph is the leak
+`check-architecture` §8 greps the bundle for.
 
 ## The stylesheet
 
