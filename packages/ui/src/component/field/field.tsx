@@ -1,12 +1,7 @@
 "use client";
 
-import {
-  Children,
-  cloneElement,
-  isValidElement,
-  type ReactElement,
-  type ReactNode,
-} from "../../import.js";
+import { Children, cloneElement, isValidElement } from "../../client/import.js";
+import type { ReactElement, ReactNode } from "../../import.js";
 
 // What `Field` writes onto the control it wraps. Everything else about the control is
 // the caller's.

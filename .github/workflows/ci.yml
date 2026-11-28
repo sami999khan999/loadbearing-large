@@ -114,6 +114,9 @@ jobs:
       # route tree and every `createFileRoute` call in the app fails to typecheck — 48
       # errors, all cascading from one missing module. This build is what writes it.
       - run: pnpm --filter @loadbearing/web-tanstack build
+      # And the Next app's: its `next-env.d.ts` and `.next/types` are generated the same way,
+      # and §8 greps its client chunks as well as the TanStack app's.
+      - run: pnpm --filter @loadbearing/web-next build
 
       - run: pnpm typecheck
       # Type-aware ESLint over every package outgrows the runner's default Node heap.
@@ -141,6 +144,7 @@ jobs:
       # imported, listened, and answered 500 on every page.
       - run: node tooling/scripts/boot-smoke.mjs worker
       - run: node tooling/scripts/boot-smoke.mjs web-tanstack
+      - run: node tooling/scripts/boot-smoke.mjs web-next
       - run: node tooling/scripts/boot-smoke.mjs realtime
 
       # The web build above is also what makes this pass rather than skip:

@@ -27,25 +27,27 @@ const compose = (profiles, rest) =>
 /** @type {Step} */
 const BUILD_PACKAGES = { command: "pnpm", args: ["build:packages"] };
 
-const APPS = ["web-tanstack", "worker", "realtime"];
+const APPS = ["web-tanstack", "web-next", "worker", "realtime"];
+// One web app runs per deployment, so a whole stack names one: `pnpm dev` is the TanStack
+// app's, `pnpm dev next` the Next app's. Both against the same worker and stream process.
+/** @param {string} web @returns {Step} */
+const stack = (web) => ({
+  command: "pnpm",
+  args: [
+    ...[web, "worker", "realtime"].flatMap((app) => ["--filter", `@loadbearing/${app}`]),
+    "--parallel",
+    "run",
+    "dev",
+  ],
+});
 // `core`, alone, is the stack without the log pipeline; the others add to it, several at once.
 const PROFILES = ["core", "analytics", "sharded", "replica", "cold-tier"];
 
 /** @type {Record<string, Record<string, (rest: readonly string[]) => readonly Step[]>>} */
 const TASKS = {
   dev: {
-    "": () => [
-      BUILD_PACKAGES,
-      {
-        command: "pnpm",
-        args: [
-          ...APPS.flatMap((app) => ["--filter", `@loadbearing/${app}`]),
-          "--parallel",
-          "run",
-          "dev",
-        ],
-      },
-    ],
+    "": () => [BUILD_PACKAGES, stack("web-tanstack")],
+    next: () => [BUILD_PACKAGES, stack("web-next")],
     ...Object.fromEntries(APPS.map((app) => [app, () => [BUILD_PACKAGES, run(app, "dev")]])),
   },
   check: {
@@ -94,6 +96,7 @@ const TASKS = {
   smoke: {
     "": () => [run("infrastructure", "smoke")],
     "web-tanstack": () => [run("web-tanstack", "smoke")],
+    "web-next": () => [run("web-next", "smoke")],
   },
 };
 

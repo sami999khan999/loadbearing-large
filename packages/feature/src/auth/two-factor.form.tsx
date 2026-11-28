@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "../client/import.js";
 import { useMessages } from "../i18n/index.js";
 import {
   type AuthClient,
@@ -10,7 +11,6 @@ import {
   fieldClassName,
   Input,
   SessionMutations,
-  useState,
 } from "../import.js";
 
 // The three ways to finish a sign-in that answered `TWO_FACTOR_REQUIRED`. Alternatives,

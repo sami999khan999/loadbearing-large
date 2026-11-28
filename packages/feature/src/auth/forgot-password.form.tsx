@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "../client/import.js";
 import { useMessages } from "../i18n/index.js";
 import {
   type AuthClient,
@@ -9,7 +10,6 @@ import {
   type FormEvent,
   Input,
   SessionMutations,
-  useState,
 } from "../import.js";
 
 export interface ForgotPasswordFormProps {

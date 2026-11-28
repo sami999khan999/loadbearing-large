@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo, useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -16,8 +17,6 @@ import {
   useApiClient,
   useAppInfiniteQuery,
   useAppQuery,
-  useMemo,
-  useState,
 } from "../import.js";
 
 export interface ArchivedNotificationListProps {

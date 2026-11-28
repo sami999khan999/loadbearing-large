@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "../client/import.js";
 import { useMessages } from "../i18n/index.js";
 import {
   Callout,
@@ -7,8 +8,6 @@ import {
   type RetentionPreviewDto,
   useApiClient,
   useAppQuery,
-  useEffect,
-  useState,
 } from "../import.js";
 
 // Long enough that typing "1", "12" does not ask twice, short enough that the answer is

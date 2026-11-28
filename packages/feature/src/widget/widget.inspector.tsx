@@ -1,6 +1,7 @@
 "use client";
 
 import { useSession } from "../auth/index.js";
+import { useMemo } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -10,7 +11,6 @@ import {
   type TableColumn,
   useApiClient,
   useAppQuery,
-  useMemo,
   WIDGET_COPY,
   type WidgetPreferencesDto,
   WidgetQueries,

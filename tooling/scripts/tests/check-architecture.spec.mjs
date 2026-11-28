@@ -143,7 +143,7 @@ describe("the fixture harness", () => {
   it("reports every assertion, and none of them fails on a clean tree", async () => {
     const results = await run();
 
-    expect(results).toHaveLength(34);
+    expect(results).toHaveLength(35);
     for (const { name, status } of results) {
       expect(status, `${name} failed on the base fixture`).not.toBe("✗");
     }
@@ -1352,8 +1352,8 @@ describe("28 — every permission in the catalog gates a procedure", () => {
   });
 });
 
-describe("29 — the four shard readers run one algorithm", () => {
-  const NAME = "the four shard readers run one algorithm";
+describe("29 — the shard readers run one algorithm", () => {
+  const NAME = "the shard readers run one algorithm";
 
   // The rule all four carry, written once here. A fixture varies one copy of it.
   const reader = (guard) =>

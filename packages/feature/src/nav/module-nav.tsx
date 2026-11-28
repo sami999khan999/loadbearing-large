@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "../client/import.js";
 import { useMessages } from "../i18n/index.js";
 import {
   type CapabilitySet,
@@ -9,7 +10,6 @@ import {
   ModuleRegistry,
   type NavItem,
   type ReactNode,
-  useMemo,
 } from "../import.js";
 
 export interface ModuleNavProps {

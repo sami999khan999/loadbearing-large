@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "../../import.js";
+import { useEffect, useRef } from "../../client/import.js";
 
 export interface HotkeyOptions {
   // Ctrl on Windows and Linux, Cmd on macOS: whichever the reader's platform means.

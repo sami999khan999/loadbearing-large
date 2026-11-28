@@ -1,14 +1,7 @@
 "use client";
 
-import {
-  CapabilitySet,
-  type CapabilitySetDto,
-  createContext,
-  type FlagKey,
-  type ReactNode,
-  useContext,
-  useMemo,
-} from "../import.js";
+import { createContext, useContext, useMemo } from "../client/import.js";
+import { CapabilitySet, type CapabilitySetDto, type FlagKey, type ReactNode } from "../import.js";
 
 // One tenant the signed-in person may switch to, as the switcher renders it.
 export interface SessionOrganization {

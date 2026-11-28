@@ -1,7 +1,8 @@
 "use client";
 
 import { useSession } from "../auth/index.js";
-import { useMemo, type WidgetKey, WidgetRegistry, type WidgetVisibility } from "../import.js";
+import { useMemo } from "../client/import.js";
+import { type WidgetKey, WidgetRegistry, type WidgetVisibility } from "../import.js";
 import { widgetFacts } from "./widget-facts.js";
 
 // The registry's answer for the session in hand: flag, then permission, then preferences.

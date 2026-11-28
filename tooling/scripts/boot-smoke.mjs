@@ -4,7 +4,7 @@
 // process, so a missing environment variable — `env.ts` parses at module load — was
 // invisible until a deploy.
 //
-// Run: node tooling/scripts/boot-smoke.mjs worker | web | realtime
+// Run: node tooling/scripts/boot-smoke.mjs worker | web-tanstack | web-next | realtime
 
 // @ts-check
 
@@ -34,6 +34,13 @@ const APPS = {
     // `/`, not `/api/health`. The health route renders no JSX and reports its
     // dependencies, so it answers 200 through the bug this exists to catch and 503
     // through a ClickHouse nobody started.
+    probe: "/",
+  },
+  "web-next": {
+    entry: "apps/web/next/.next/standalone/apps/web/next/server.js",
+    build: "pnpm --filter @loadbearing/web-next build",
+    // Next's standalone server's own line once it listens; the probe is the real assertion.
+    started: "Ready in",
     probe: "/",
   },
   realtime: {

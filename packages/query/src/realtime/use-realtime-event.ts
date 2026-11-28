@@ -1,6 +1,7 @@
 "use client";
 
-import { type RealtimeEventName, type RealtimeMessage, useEffect, useRef } from "../import.js";
+import { useEffect, useRef } from "../client/import.js";
+import type { RealtimeEventName, RealtimeMessage } from "../import.js";
 import { subscribeToFrames } from "./realtime.context.js";
 
 // For a component that wants the frame itself rather than the invalidation the route

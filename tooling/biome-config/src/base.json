@@ -145,6 +145,7 @@
         "apps/web/*/*.config.js",
         "apps/web/*/*.config.mjs",
         "packages/*/script/**",
+        "apps/web/*/script/**",
         "apps/web/*/tests/smoke/support/server.ts",
         "packages/composition/tests/support/config.ts",
         "packages/infrastructure/tests/support/database.ts",

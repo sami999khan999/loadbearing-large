@@ -29,3 +29,5 @@ packages/asset/src/icon/sprite.svg
 # The rest is per-developer: local permission overrides and Claude Code's worktree checkouts.
 .claude/settings.local.json
 .claude/worktrees/
+apps/web/*/next-env.d.ts
+.next/

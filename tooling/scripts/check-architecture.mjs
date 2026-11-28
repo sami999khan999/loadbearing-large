@@ -33,6 +33,7 @@ const SKIP_DIRS = new Set([
   "node_modules",
   "dist",
   ".output",
+  ".next",
   ".git",
   ".claude",
   ".agents",
@@ -210,6 +211,7 @@ const ENV_EXEMPT = [
   // Every runnable script sits in `script/`, above `src/`, so a folder barrel can be
   // imported without executing one. §26 keeps them out of the package root.
   /^packages\/[^/]+\/script\/[^/]+\.(ts|mjs)$/,
+  /^apps\/web\/[^/]+\/script\/[^/]+\.(ts|mjs)$/,
   // Each suite's own `env.ts`: the one file in it that reads the environment, so the
   // harness dials the ports `.env` names rather than a literal that silently drifts.
   /^packages\/(composition|infrastructure)\/tests\/support\/(config|database)\.ts$/,
@@ -314,6 +316,7 @@ assert("no top-level await in a built barrel", (failures) => {
 // it breaks SSR of translated copy and authorization inside a Server Component.
 
 const CLIENT_PACKAGES = new Set(["ui", "query", "feature"]);
+const NEXT_CLIENT = /^apps\/web\/next\/src\/(client|app)\//;
 
 assert('`"use client"` only in ui, query, feature', (failures) => {
   // `sourceDirs()`, not `packageDirs()`: the rule is repo-wide, and an `apps/*` tree was
@@ -323,6 +326,8 @@ assert('`"use client"` only in ui, query, feature', (failures) => {
     if (CLIENT_PACKAGES.has(name)) continue;
 
     for (const file of walk(join(dir, "src"), [".ts", ".tsx"])) {
+      // The Next app's own boundary: its client half and the App Router's `error.tsx`.
+      if (NEXT_CLIENT.test(rel(file))) continue;
       const source = readFileSync(file, "utf8");
       if (/^\s*["']use client["']/m.test(source)) {
         failures.push(`${rel(file)} is isomorphic and must not declare a client boundary`);
@@ -343,9 +348,12 @@ assert('`"use client"` is per file in ui, query, feature, and survives the build
       const path = rel(file);
       const source = readFileSync(file, "utf8");
       const marked = /^"use client";/.test(source);
-      const barrel = /[\\/](index|import)\.ts$/.test(file);
+      // `client/import.ts` is the one surface that must be client: React's client API.
+      const surface = /[\\/]src[\\/]client[\\/]import\.ts$/.test(file);
+      const barrel = !surface && /[\\/](index|import)\.ts$/.test(file);
 
       if (barrel && marked) failures.push(`${path} is a barrel and must not declare a boundary`);
+      if (surface && !marked) failures.push(`${path} must open with "use client"`);
       if (!barrel && !marked && (file.endsWith(".tsx") || CLIENT_SOURCE.test(source))) {
         failures.push(`${path} renders or calls a hook and must open with "use client"`);
       }
@@ -401,56 +409,68 @@ const ENV_FINGERPRINTS = [
 ];
 const ENTRY_FINGERPRINTS = ["সংরক্ষণ"];
 
+// One entry per web app: where its client build lands, and the command that makes it.
+// An app with no build fails here rather than skipping, so neither is left unchecked.
 const CLIENT_OUTPUTS = [
-  "apps/web/tanstack/.output/public/_build/assets",
-  "apps/web/tanstack/dist/client/assets",
-  "apps/web/tanstack/.output/public/assets",
+  {
+    app: "apps/web/tanstack",
+    build: "pnpm --filter @loadbearing/web-tanstack build",
+    dirs: [".output/public/_build/assets", "dist/client/assets", ".output/public/assets"],
+    // Vite names its entry chunk `index-<hash>.js`.
+    entry: /(^|[\\/])(index|entry|main)[.-][^\\/]*\.js$/,
+  },
+  {
+    app: "apps/web/next",
+    build: "pnpm --filter @loadbearing/web-next build",
+    dirs: [".next/static/chunks"],
+    // Next's shared runtime and the App Router's entry: `main-<hash>.js`, `main-app-<hash>.js`.
+    entry: /(^|[\\/])main-app-[^\\/]*\.js$/,
+  },
 ];
 
 assert("no server code in the client bundle", (failures) => {
-  const dir = CLIENT_OUTPUTS.map((c) => join(ROOT, c)).find((c) => existsSync(c));
-  if (!dir)
-    return "apps/web/tanstack has no client build — run `pnpm --filter @loadbearing/web-tanstack build`";
+  for (const output of CLIENT_OUTPUTS) {
+    if (!existsSync(join(ROOT, output.app))) continue;
+    const dir = output.dirs.map((c) => join(ROOT, output.app, c)).find((c) => existsSync(c));
+    if (!dir) return `${output.app} has no client build — run \`${output.build}\``;
 
-  const assets = walk(dir, [".js", ".mjs", ".css"]);
+    const assets = walk(dir, [".js", ".mjs", ".css"]);
 
-  // A grep over an empty folder passes silently and gives false confidence forever.
-  if (assets.length === 0) {
-    failures.push(`${rel(dir)} contains no assets — the output path moved, fix this script`);
-    return null;
-  }
-
-  // The whole assertion is a grep over an artefact, so it is only worth as much as the
-  // artefact is current. A green run against a bundle built before the edit under review
-  // is how the client boundary was last reported clean while it was not.
-  const sources = walk(join(ROOT, "apps/web/tanstack/src"), [".ts", ".tsx", ".css"]);
-  if (newestMtime(sources) > newestMtime(assets)) {
-    failures.push(
-      "apps/web/tanstack/.output is older than apps/web/tanstack/src — rebuild before trusting this assertion",
-    );
-    return null;
-  }
-
-  for (const file of assets) {
-    const source = readFileSync(file, "utf8");
-
-    for (const print of [...SERVER_FINGERPRINTS, ...EMAIL_FINGERPRINTS, ...ENV_FINGERPRINTS]) {
-      if (source.includes(print)) failures.push(`${rel(file)} contains "${print}"`);
+    // A grep over an empty folder passes silently and gives false confidence forever.
+    if (assets.length === 0) {
+      failures.push(`${rel(dir)} contains no assets — the output path moved, fix this script`);
+      continue;
     }
-  }
 
-  // A locale string in a lazily-loaded chunk is the split working as designed. It
-  // is only a failure in the entry chunk, which is what "not a static import" means.
-  const entry = assets.find((f) => /(^|[\\/])(index|entry|main)[.-][^\\/]*\.js$/.test(f));
-  if (!entry) {
-    failures.push("could not identify an entry chunk — fix this script rather than skipping");
-    return null;
-  }
+    // Only worth as much as the artefact is current: a green run against a bundle built
+    // before the edit under review is how the boundary was last reported clean while it was not.
+    const sources = walk(join(ROOT, output.app, "src"), [".ts", ".tsx", ".css"]);
+    if (newestMtime(sources) > newestMtime(assets)) {
+      failures.push(`${rel(dir)} is older than ${output.app}/src — rebuild before trusting this`);
+      continue;
+    }
 
-  const entrySource = readFileSync(entry, "utf8");
-  for (const print of ENTRY_FINGERPRINTS) {
-    if (entrySource.includes(print)) {
-      failures.push(`${rel(entry)} statically includes a non-English locale ("${print}")`);
+    for (const file of assets) {
+      const source = readFileSync(file, "utf8");
+
+      for (const print of [...SERVER_FINGERPRINTS, ...EMAIL_FINGERPRINTS, ...ENV_FINGERPRINTS]) {
+        if (source.includes(print)) failures.push(`${rel(file)} contains "${print}"`);
+      }
+    }
+
+    // A locale string in a lazily-loaded chunk is the split working as designed. It is
+    // only a failure in the entry chunk, which is what "not a static import" means.
+    const entry = assets.find((f) => output.entry.test(f));
+    if (!entry) {
+      failures.push(`${output.app}: no entry chunk found — fix this script rather than skipping`);
+      continue;
+    }
+
+    const entrySource = readFileSync(entry, "utf8");
+    for (const print of ENTRY_FINGERPRINTS) {
+      if (entrySource.includes(print)) {
+        failures.push(`${rel(entry)} statically includes a non-English locale ("${print}")`);
+      }
     }
   }
 
@@ -1575,7 +1595,7 @@ assert("`.env.example` documents every key an app requires", (failures) => {
 const ROOT_ALLOWED = /(\.config\.(ts|mts|js|mjs)|\.d\.ts|^vitest\.setup\.ts)$/;
 // The production entry that forks the web workers: an app's entry, like `main.ts`, not a
 // script anyone runs by hand.
-const ROOT_ENTRIES = new Set(["apps/web/tanstack/cluster.mjs"]);
+const ROOT_ENTRIES = new Set(["apps/web/tanstack/cluster.mjs", "apps/web/next/cluster.mjs"]);
 
 assert("runnable scripts live in `script/`, and `script/` is typechecked", (failures) => {
   const dirs = sourceDirs();
@@ -1748,7 +1768,7 @@ assert("every permission in the catalog gates a procedure", (failures) => {
   }
 });
 
-// ── 29 — the four shard readers run one algorithm ──────────────────────
+// ── 29 — the shard readers run one algorithm ──────────────────────
 //
 // `DATABASE_SHARD_<n>_URL` is parsed in four places and cannot be parsed in one: each
 // app declares the environment it needs, and the scripts above
@@ -1758,6 +1778,7 @@ assert("every permission in the catalog gates a procedure", (failures) => {
 
 const SHARD_READERS = [
   "apps/web/tanstack/src/env.ts",
+  "apps/web/next/src/env.ts",
   "apps/worker/src/env.ts",
   "apps/realtime/src/env.ts",
   "packages/infrastructure/script/shard-env.ts",
@@ -1785,7 +1806,7 @@ function shardReaderBody(file) {
     .trim();
 }
 
-assert("the four shard readers run one algorithm", (failures) => {
+assert("the shard readers run one algorithm", (failures) => {
   const bodies = new Map();
   let present = 0;
 
@@ -1815,6 +1836,28 @@ assert("the four shard readers run one algorithm", (failures) => {
       failures.push(`${file}: parses shards differently from ${reference[0]}`);
     }
   }
+});
+
+// ── 29b — both web apps read one environment ────────────────────────────────
+//
+// One active web app per deployment, against the same `.env`, so the two schemas are one
+// file in two places: only the framework's server-only marker above the first blank line
+// may differ. A key added to one and not the other is a deploy that boots on one framework.
+
+const WEB_ENVS = ["apps/web/tanstack/src/env.ts", "apps/web/next/src/env.ts"];
+
+assert("both web apps read one environment", (failures) => {
+  const bodies = WEB_ENVS.filter((file) => existsSync(join(ROOT, file))).map((file) => {
+    const source = readFileSync(join(ROOT, file), "utf8");
+    return { file, body: source.slice(source.indexOf("\n\n")) };
+  });
+  if (bodies.length < 2) return "fewer than two web apps to compare";
+
+  const [first, second] = bodies;
+  if (first && second && first.body !== second.body) {
+    failures.push(`${second.file} differs from ${first.file} below the server-only marker`);
+  }
+  return null;
 });
 
 // ── 30 — every inline widget is placed by a literal key ─────────────────

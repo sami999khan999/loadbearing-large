@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "../client/import.js";
 import { useMessages } from "../i18n/index.js";
 import {
   Callout,
@@ -9,7 +10,6 @@ import {
   type TableColumn,
   useApiClient,
   useAppQuery,
-  useMemo,
 } from "../import.js";
 
 // A dependency's three states. `null` is the one that matters: absent is neither

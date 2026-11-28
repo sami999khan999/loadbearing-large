@@ -1,6 +1,7 @@
 "use client";
 
 import { useSession } from "../auth/index.js";
+import { useMemo } from "../client/import.js";
 import { useMessages } from "../i18n/index.js";
 import {
   Button,
@@ -12,7 +13,6 @@ import {
   type QueryRuntime,
   type ReactNode,
   useApiClient,
-  useMemo,
   WIDGET_COPY,
   WidgetMutations,
   type WidgetPreferencesDto,

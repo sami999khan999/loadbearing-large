@@ -1,6 +1,7 @@
 "use client";
 
 import { useSession } from "../auth/index.js";
+import { useMemo } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -8,7 +9,6 @@ import {
   Callout,
   StatusBadge,
   useApiClient,
-  useMemo,
   WIDGET_COPY,
   WidgetMutations,
   WidgetRegistry,

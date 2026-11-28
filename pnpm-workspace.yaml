@@ -30,6 +30,9 @@ catalog:
   # plugin is the only entry point and neither ships.
   tailwindcss: ^4.3.3
   "@tailwindcss/vite": ^4.3.3
+  # The same compiler through PostCSS, for the Next app: Next owns its build, and PostCSS
+  # is the hook it offers. Kept on the same line as the Vite plugin.
+  "@tailwindcss/postcss": ^4.3.3
   tsx: ^4.19.0
   rimraf: ^6.0.1
   vitest: ^3.1.4
@@ -186,6 +189,13 @@ catalog:
   "@tanstack/react-start": ^1.168.60
   "@tanstack/router-cli": ^1.167.33
   nitro: 3.0.260610-beta
+
+  # ── Next-scoped — apps/web/next only, never a package ──
+  #    The second front end, beside the TanStack group above. Swapping one for the
+  #    other replaces its group and nothing in packages/. `server-only` is Next's own
+  #    marker, the counterpart of `@tanstack/react-start/server-only`.
+  next: ^16.4.6
+  server-only: ^0.0.1
 
   # ── desktop-scoped — apps/desktop only ──
   "@tauri-apps/api": ^2.9.0
