@@ -1,5 +1,3 @@
-"use client";
-
 export { AccountMutations, AccountQueries } from "./account/index.js";
 export { AnalyticsQueries } from "./analytics/index.js";
 export { ApiKeyMutations, ApiKeyQueries } from "./apikey/index.js";

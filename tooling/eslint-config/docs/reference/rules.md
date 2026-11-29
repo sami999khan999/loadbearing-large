@@ -1,5 +1,5 @@
 ---
-title: rules
+title: Rules
 description: The blocks in the config — ignores, typed rules, the OOP shape assertions, the two bans that need type-import nuance, and the lazy() ban.
 ---
 
@@ -193,7 +193,7 @@ escalation. **Pattern:** Biome for whole-module bans, ESLint for named-export or
 ## The `lazy()` ban — `packages/feature` and `apps/web`
 
 ```js
-files: ["packages/feature/src/**/*.{ts,tsx}", "apps/web/src/**/*.{ts,tsx}"],
+files: ["packages/feature/src/**/*.{ts,tsx}", "apps/web/tanstack/src/**/*.{ts,tsx}"],
 rules: { "no-restricted-syntax": ["error",
   { selector: "ImportDeclaration[source.value='react'] > ImportSpecifier[imported.name='lazy']" },
   { selector: "CallExpression[callee.type='Identifier'][callee.name='lazy']" },

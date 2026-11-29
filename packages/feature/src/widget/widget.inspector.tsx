@@ -1,4 +1,7 @@
+"use client";
+
 import { useSession } from "../auth/index.js";
+import { useMemo } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -8,7 +11,6 @@ import {
   type TableColumn,
   useApiClient,
   useAppQuery,
-  useMemo,
   WIDGET_COPY,
   type WidgetPreferencesDto,
   WidgetQueries,
@@ -16,7 +18,8 @@ import {
   type WidgetVisibility,
 } from "../import.js";
 import { capabilitiesFromWire } from "../rbac/index.js";
-import { DISMISSAL, useWidgetPreferences } from "./use-widget-preferences.js";
+import { useWidgetPreferences } from "./use-widget-preferences.js";
+import { DISMISSAL } from "./widget-dismissal.js";
 import { widgetFacts } from "./widget-facts.js";
 
 export interface WidgetInspectorProps {

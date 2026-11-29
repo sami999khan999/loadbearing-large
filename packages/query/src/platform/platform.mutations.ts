@@ -1,3 +1,5 @@
+"use client";
+
 import type {
   AccountDenyClearInput,
   AccountDenySaveInput,
@@ -16,6 +18,7 @@ import type {
   PlanAssignInput,
   PlanRefInput,
   PlanSaveInput,
+  PlatformSettingsDto,
   ProjectionToggleInput,
   ProjectionUpdateInput,
   QueueAutoscaleInput,
@@ -23,10 +26,12 @@ import type {
   ReplicaToggleInput,
   ReprojectInput,
   ReprojectRequestedDto,
+  ResetPlatformSettingsInput,
   RestoreInput,
   RestoreRequestedDto,
   RetentionUpdateInput,
   SaveMailSettingsInput,
+  SavePlatformSettingsInput,
   TenantDeleteInput,
   TenantExportDayInput,
   TenantExportImageDto,
@@ -48,6 +53,21 @@ export class PlatformMutations {
   public static useSaveMailSettings(client: ApiClient) {
     return useAppMutation<NonNullable<MailSettingsDto["settings"]>, SaveMailSettingsInput>({
       mutationFn: (input) => client.platform.saveMailSettings(input),
+      invalidates: [QueryKeys.platform.all()],
+    });
+  }
+
+  // The view comes back with keys as `set`, never their text.
+  public static useSavePlatformSettings(client: ApiClient) {
+    return useAppMutation<PlatformSettingsDto, SavePlatformSettingsInput>({
+      mutationFn: (input) => client.platform.saveSettings(input),
+      invalidates: [QueryKeys.platform.all()],
+    });
+  }
+
+  public static useResetPlatformSettings(client: ApiClient) {
+    return useAppMutation<PlatformSettingsDto, ResetPlatformSettingsInput>({
+      mutationFn: (input) => client.platform.resetSettings(input),
       invalidates: [QueryKeys.platform.all()],
     });
   }

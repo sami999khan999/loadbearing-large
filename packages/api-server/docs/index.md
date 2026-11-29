@@ -14,7 +14,7 @@ app mounts it: `apps/web` serves every procedure, and the stream process serves 
 | **Package** | `@loadbearing/api-server` (private, never published) |
 | **Entrypoint** | `src/index.ts` |
 | **Depends on** | `application`, `composition`, `contracts`, `errors`, `observability`, `@orpc/server` |
-| **Used by** | `apps/web`, through `apps/web/src/server/import.ts` |
+| **Used by** | `packages/web-server` (both web apps), and `apps/realtime` |
 | **Environment** | Node only. Server-only in Biome's import ban, like `composition` |
 
 ```
@@ -24,14 +24,17 @@ packages/api-server/src/
 └── router/
     ├── base.ts                  the `authed` chain: correlation → errors → principal → shard
     ├── error.interceptor.ts     every failure to the wire envelope, logged once
+    ├── app.router.ts            `appRouter`: what `/api/rpc` serves, one line per slice
+    ├── <subject>.router.ts      three lines per procedure, one class per slice
     └── realtime.router.ts       both streams: the user stream and one conversation
 ```
 
 **A package, not an `apps/web` folder:** apps cannot import each other, and the stream process needs the
 identical chain — principal resolution, the fail-closed gate, the shard scope across every frame. A copy
 would be the subtlest transport code twice ([dependencies](../../../docs/opinions/dependencies.md), Tier 3).
-**The apps keep** `RPCHandler` (`@orpc/server/fetch` or `/node`), CORS and the mounting route — what changes
-with the HTTP framework.
+**The slice routers live here too**, because both web apps serve them. The Fetch `RPCHandler` and CORS are
+in [`@loadbearing/web-server`](../../web-server/docs/index.md), which both web frameworks share; an app on
+another HTTP framework keeps its own adapter (`@orpc/server/node`) and its mounting route.
 
 - [Router](reference/router.md) — the chain's order, why streams are wrapped twice, and why one
   namespace is one process.

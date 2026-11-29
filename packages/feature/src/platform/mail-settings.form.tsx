@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -12,8 +15,6 @@ import {
   Select,
   useApiClient,
   useAppQuery,
-  useEffect,
-  useState,
 } from "../import.js";
 
 export interface MailSettingsFormProps {

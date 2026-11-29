@@ -1,3 +1,6 @@
+"use client";
+
+import { useCallback, useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -10,8 +13,6 @@ import {
   type RetentionEntryDto,
   Select,
   useApiClient,
-  useCallback,
-  useState,
 } from "../import.js";
 import { RetentionPreviewNotice } from "./retention-preview.notice.js";
 

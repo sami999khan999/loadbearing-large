@@ -4,6 +4,11 @@ import { Identifiers, Pagination } from "../primitive/index.js";
 export class PlatformContract {
   private constructor() {}
 
+  // One effective setting and where it came from, so the page can say "from env".
+  private static setting<T extends z.ZodType>(value: T) {
+    return z.object({ value, source: PlatformContract.settingSource });
+  }
+
   // Three states per dependency, and the third is the one that matters: `null` is "this
   // deployment runs none", which is neither healthy nor degraded.
   public static readonly dependency = z.boolean().nullable();
@@ -475,6 +480,81 @@ export class PlatformContract {
     settings: PlatformContract.mailSettingsView.nullable(),
   });
 
+  // ── AI and sign-in settings ─────────────────────────────────────────────────
+  // Mirrors `ASSISTANT_PROVIDER` and `EMBEDDING_PROVIDER` in each app's `env.ts`.
+  public static readonly assistantProvider = z.enum([
+    "none",
+    "fake",
+    "openai",
+    "openrouter",
+    "gemini",
+  ]);
+  public static readonly embeddingProvider = z.enum(["none", "openai", "gemini"]);
+  public static readonly settingsGroup = z.enum(["assistant", "embedding", "google_auth"]);
+  // `saved` is the platform page's row; `env` is the deployment's, its variable or default.
+  public static readonly settingSource = z.enum(["saved", "env"]);
+
+  // A key is write-only: the view says whether one is in force and where it came from.
+  public static readonly secretSetting = z.object({
+    set: z.boolean(),
+    source: PlatformContract.settingSource,
+  });
+
+  // Null in a save means "use the deployment's value"; an absent key keeps the stored one.
+  public static readonly saveSettings = z.discriminatedUnion("group", [
+    z.object({
+      group: z.literal("assistant"),
+      provider: PlatformContract.assistantProvider.nullable(),
+      model: z.string().trim().min(1).max(200).nullable(),
+      endpoint: z.url().max(2_048).nullable(),
+      maxOutputTokens: z.number().int().min(64).max(65_536).nullable(),
+      orgDailyTokens: z.number().int().min(0).max(1_000_000_000).nullable(),
+      activePerUser: z.number().int().min(1).max(50).nullable(),
+      apiKey: z.string().trim().min(1).max(1_024).nullable().optional(),
+    }),
+    z.object({
+      group: z.literal("embedding"),
+      provider: PlatformContract.embeddingProvider.nullable(),
+      model: z.string().trim().min(1).max(200).nullable(),
+      apiKey: z.string().trim().min(1).max(1_024).nullable().optional(),
+    }),
+    z.object({
+      group: z.literal("google_auth"),
+      clientId: z.string().trim().min(1).max(512).nullable(),
+      clientSecret: z.string().trim().min(1).max(1_024).nullable().optional(),
+    }),
+  ]);
+
+  public static readonly resetSettings = z.object({
+    group: PlatformContract.settingsGroup,
+  });
+
+  public static readonly settings = z.object({
+    // False without `SETTINGS_SECRET_KEY`: no key can be stored, so none can be saved.
+    canStoreSecrets: z.boolean(),
+    assistant: z.object({
+      provider: PlatformContract.setting(PlatformContract.assistantProvider),
+      model: PlatformContract.setting(z.string().nullable()),
+      endpoint: PlatformContract.setting(z.string().nullable()),
+      maxOutputTokens: PlatformContract.setting(z.number().int()),
+      orgDailyTokens: PlatformContract.setting(z.number().int()),
+      activePerUser: PlatformContract.setting(z.number().int()),
+      apiKey: PlatformContract.secretSetting,
+      updatedAt: z.date().nullable(),
+    }),
+    embedding: z.object({
+      provider: PlatformContract.setting(PlatformContract.embeddingProvider),
+      model: PlatformContract.setting(z.string().nullable()),
+      apiKey: PlatformContract.secretSetting,
+      updatedAt: z.date().nullable(),
+    }),
+    googleAuth: z.object({
+      clientId: PlatformContract.setting(z.string().nullable()),
+      clientSecret: PlatformContract.secretSetting,
+      updatedAt: z.date().nullable(),
+    }),
+  });
+
   public static readonly mailDeliveryPage = z.object({
     items: z
       .array(
@@ -729,6 +809,12 @@ export type FlagTargetToggleInput = z.infer<typeof PlatformContract.flagTargetTo
 export type ProjectionDto = z.infer<typeof PlatformContract.projection>;
 export type AssistantUsageReportDto = z.infer<typeof PlatformContract.assistantUsage>;
 export type MailSettingsDto = z.infer<typeof PlatformContract.mailSettings>;
+export type PlatformSettingsDto = z.infer<typeof PlatformContract.settings>;
+export type SavePlatformSettingsInput = z.infer<typeof PlatformContract.saveSettings>;
+export type ResetPlatformSettingsInput = z.infer<typeof PlatformContract.resetSettings>;
+export type PlatformSettingsGroup = z.infer<typeof PlatformContract.settingsGroup>;
+export type AssistantProviderName = z.infer<typeof PlatformContract.assistantProvider>;
+export type EmbeddingProviderName = z.infer<typeof PlatformContract.embeddingProvider>;
 export type SaveMailSettingsInput = z.infer<typeof PlatformContract.saveMailSettings>;
 export type MailDeliveryPageDto = z.infer<typeof PlatformContract.mailDeliveryPage>;
 export type MailDeliveryDto = MailDeliveryPageDto["items"][number];

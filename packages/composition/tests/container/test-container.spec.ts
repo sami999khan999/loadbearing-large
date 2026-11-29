@@ -39,6 +39,7 @@ describe("TestContainer", () => {
       "activityReplay",
       "analyticsProjector",
       "assistantModel",
+      "assistantModels",
       "authorizer",
       "cache",
       "capabilities",

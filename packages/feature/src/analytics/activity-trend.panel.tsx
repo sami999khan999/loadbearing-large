@@ -1,3 +1,6 @@
+"use client";
+
+import { useMemo, useState } from "../client/import.js";
 import { useMessages } from "../i18n/index.js";
 import {
   type ActivityPointDto,
@@ -9,8 +12,6 @@ import {
   type TableColumn,
   useApiClient,
   useAppQuery,
-  useMemo,
-  useState,
 } from "../import.js";
 
 type Period = 30 | 90;

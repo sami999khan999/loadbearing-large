@@ -1,3 +1,6 @@
+"use client";
+
+import { useMemo, useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -10,8 +13,6 @@ import {
   type ProjectionEntryDto,
   useApiClient,
   useAppQuery,
-  useMemo,
-  useState,
 } from "../import.js";
 
 // One row per action, grouped by the slice it belongs to. The grouping is the action's

@@ -15,14 +15,14 @@ grep -rn "better-auth" packages apps --include=*.ts | grep -v packages/auth
 ```
 
 hits only `packages/api-client` (the *client* half, a different entrypoint). **Swapping the auth library
-rewrites this package and nothing else** — why it is a package, not a folder in `apps/web/src/server/`.
+rewrites this package and nothing else** — why it is a package, not a folder in `apps/web/tanstack/src/server/`.
 
 | | |
 | --- | --- |
 | **Package** | `@loadbearing/auth` (private, never published) |
 | **Entrypoint** | `src/index.ts` |
 | **Depends on** | `@loadbearing/application`, `@loadbearing/contracts`, `@loadbearing/core`, `@loadbearing/infrastructure`, `@loadbearing/permissions`, plus `better-auth` |
-| **Used by** | `packages/composition` only. Nothing else may name it — Biome bans the import from `packages/ui/**`, `packages/feature/**`, `packages/query/**` and `apps/web/src/**` |
+| **Used by** | `packages/composition` only. Nothing else may name it — Biome bans the import from `packages/ui/**`, `packages/feature/**`, `packages/query/**` and `apps/web/tanstack/src/**` |
 | **Environment** | server-only; `ServerOnly.assert()` in `src/index.ts` is the runtime tripwire |
 
 ```
@@ -53,7 +53,7 @@ packages/auth/
 │   │   ├── organization.founder.ts       → OrganizationFounder               (port)
 │   │   ├── invitation-claiming.enroller.ts → InvitationClaimingEnroller      (decorator)
 │   │   └── null-membership.enroller.ts   → NullMembershipEnroller
-├── tables.ts                             ← a script, above src/. Never exported, never built
+├── script/tables.ts                      ← a script, above src/. Never exported, never built
 └── tests/
     ├── support/doubles.ts
     ├── apikey/{api-key.hasher,api-key.resolver}.spec.ts

@@ -1,5 +1,5 @@
 ---
-title: routes
+title: ROUTES
 description: ROUTES — one human-readable table of destinations, why a generated route tree cannot be the source, and how web, desktop, and the Nest API each resolve against it.
 ---
 
@@ -120,7 +120,7 @@ today.** One line per shell, typed against its generated router, would close the
 checking the readable table, never replacing it:
 
 ```ts
-// e.g. apps/web/src/route/-nav-routes.ts — nobody reads this, it only has to pass
+// e.g. apps/web/tanstack/src/route/-nav-routes.ts — nobody reads this, it only has to pass
 const _routesExist: Readonly<Record<AppRoute, true>> = /* built from routeTree */;
 ```
 

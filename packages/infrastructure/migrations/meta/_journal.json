@@ -484,6 +484,13 @@
       "when": 1794467210791,
       "tag": "0068_partition_archive_held_until",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1795868269627,
+      "tag": "0069_platform_settings",
+      "breakpoints": true
     }
   ]
 }

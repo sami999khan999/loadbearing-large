@@ -3,6 +3,7 @@ import {
   check,
   index,
   integer,
+  jsonb,
   type OrganizationId,
   pgTable,
   primaryKey,
@@ -10,6 +11,7 @@ import {
   sql,
   text,
   timestamp,
+  type UserId,
   uuid,
 } from "../../import.js";
 import { plans } from "./rbac.schema.js";
@@ -145,5 +147,25 @@ export const workerQueueSettings = pgTable(
       sql`${t.concurrencyMin} >= 1 and ${t.concurrencyMax} >= ${t.concurrencyMin}`,
     ),
     check("worker_queue_settings_step_ck", sql`${t.step} >= 1 and ${t.scaleUpWaiting} >= 1`),
+  ],
+);
+
+// One row per group the platform Settings page has saved. Absent is the deployment's `.env`,
+// so an empty table is the deploy before it. `values` is checked by the contract's schema.
+export const platformSettings = pgTable(
+  "platform_settings",
+  {
+    group: text("group").$type<"assistant" | "embedding" | "google_auth">().primaryKey(),
+    values: jsonb("values").$type<Record<string, unknown>>().notNull(),
+    // AES-GCM under `SETTINGS_SECRET_KEY`. Write-only to a client: no read ever returns it.
+    secretCiphertext: text("secret_ciphertext"),
+    updatedAt: timestamp("updated_at", { withTimezone: true, precision: 3 }).notNull(),
+    updatedBy: uuid("updated_by").$type<UserId>().notNull(),
+  },
+  (t) => [
+    check(
+      "platform_settings_group_ck",
+      sql`${t.group} in ('assistant', 'embedding', 'google_auth')`,
+    ),
   ],
 );

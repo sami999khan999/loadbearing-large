@@ -4,7 +4,7 @@
 // independent of ESLint config, cannot be silenced by an inline comment, and keeps
 // working if someone reorganises the lint setup.
 //
-// Run: pnpm check:architecture
+// Run: pnpm check architecture
 
 // @ts-check
 
@@ -27,14 +27,16 @@ import {
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
-// `.claude` holds agent scratch space — skills, and at one point a full worktree checkout,
-// which every grep here would have counted twice. Excluded by construction, not by luck.
+// `.claude` and `.agents` hold agent config — skill pointers into docs/, and at one point a
+// full worktree checkout — which every grep here would count twice. Excluded by construction.
 const SKIP_DIRS = new Set([
   "node_modules",
   "dist",
   ".output",
+  ".next",
   ".git",
   ".claude",
+  ".agents",
   "migrations",
   "src-tauri",
 ]);
@@ -76,10 +78,19 @@ function sourceDirs() {
     for (const name of readdirSync(apps)) {
       const dir = join(apps, name);
       if (existsSync(join(dir, "package.json"))) out.push(dir);
+      else out.push(...nestedApps(dir));
     }
   }
 
   return out;
+}
+
+// `apps/web/` holds one app per framework, so an app is one level deeper there.
+function nestedApps(group) {
+  if (!statSync(group).isDirectory()) return [];
+  return readdirSync(group)
+    .map((name) => join(group, name))
+    .filter((dir) => existsSync(join(dir, "package.json")));
 }
 
 // A generated file is not written by anyone, and `route-tree.gen.ts` asks in its own
@@ -191,25 +202,25 @@ assert("`application` does not log", (failures) => {
 // out by name: a gate that passes while the rule is broken, or a build that fails for
 // no reason. Change one, change the other.
 const ENV_EXEMPT = [
-  /^apps\/[^/]+\/src\/env\.ts$/,
+  /^apps\/(?:web\/)?[^/]+\/src\/env\.ts$/,
   // A repo, package or app root config — never one inside `src/`. The bare
   // `*.config.*` glob exempted `composition/src/container/container.config.ts` and
   // `auth/src/factory/auth.config.ts`, which are runtime code with a role suffix.
   /^[^/]+\.config\.(ts|mts|js|mjs)$/,
-  /^(packages|apps)\/[^/]+\/[^/]+\.config\.(ts|mts|js|mjs)$/,
-  // Every runnable script sits above `src/`, so a folder barrel can be imported without
-  // executing one — see packages/infrastructure/seed.ts for the failure that moved them.
-  /^packages\/auth\/tables\.ts$/,
+  /^(packages|apps|apps\/web)\/[^/]+\/[^/]+\.config\.(ts|mts|js|mjs)$/,
+  // Every runnable script sits in `script/`, above `src/`, so a folder barrel can be
+  // imported without executing one. §26 keeps them out of the package root.
+  /^packages\/[^/]+\/script\/[^/]+\.(ts|mjs)$/,
+  /^apps\/web\/[^/]+\/script\/[^/]+\.(ts|mjs)$/,
   // Each suite's own `env.ts`: the one file in it that reads the environment, so the
   // harness dials the ports `.env` names rather than a literal that silently drifts.
   /^packages\/(composition|infrastructure)\/tests\/support\/(config|database)\.ts$/,
   // The web smoke's `globalSetup`: it spawns the built server, so it composes that
   // child's whole environment out of the one it was given.
-  /^apps\/web\/tests\/smoke\/support\/server\.ts$/,
+  /^tooling\/web-smoke\/tests\/support\/server\.ts$/,
   // The production entry that forks the web workers: it sizes the pool before any app
   // code, and so before `env.ts`, has run.
-  /^apps\/web\/cluster\.mjs$/,
-  /^packages\/infrastructure\/(ai-reindex|clickhouse-migrate|doc-bench|doc-rerender|migrate|partitions|platform-grant|queue-replay|seed|shard-env|smoke)\.ts$/,
+  /^apps\/web\/[^/]+\/cluster\.mjs$/,
 ];
 
 assert("only `env.ts` reads `process.env`", (failures) => {
@@ -305,6 +316,7 @@ assert("no top-level await in a built barrel", (failures) => {
 // it breaks SSR of translated copy and authorization inside a Server Component.
 
 const CLIENT_PACKAGES = new Set(["ui", "query", "feature"]);
+const NEXT_CLIENT = /^apps\/web\/next\/src\/(client|app)\//;
 
 assert('`"use client"` only in ui, query, feature', (failures) => {
   // `sourceDirs()`, not `packageDirs()`: the rule is repo-wide, and an `apps/*` tree was
@@ -314,12 +326,49 @@ assert('`"use client"` only in ui, query, feature', (failures) => {
     if (CLIENT_PACKAGES.has(name)) continue;
 
     for (const file of walk(join(dir, "src"), [".ts", ".tsx"])) {
+      // The Next app's own boundary: its client half and the App Router's `error.tsx`.
+      if (NEXT_CLIENT.test(rel(file))) continue;
       const source = readFileSync(file, "utf8");
       if (/^\s*["']use client["']/m.test(source)) {
         failures.push(`${rel(file)} is isomorphic and must not declare a client boundary`);
       }
     }
   }
+});
+
+// In the three client packages the boundary is per file, not per barrel: a Next server
+// component calls a query factory or a registry, and a barrel directive made those client too.
+const CLIENT_SOURCE = /\buse[A-Z]\w*\(|\bcreateContext\(|\bcreateContext</;
+
+assert('`"use client"` is per file in ui, query, feature, and survives the build', (failures) => {
+  let checked = 0;
+  for (const name of CLIENT_PACKAGES) {
+    const dir = join(ROOT, "packages", name);
+    for (const file of walk(join(dir, "src"), [".ts", ".tsx"])) {
+      const path = rel(file);
+      const source = readFileSync(file, "utf8");
+      const marked = /^"use client";/.test(source);
+      // `client/import.ts` is the one surface that must be client: React's client API.
+      const surface = /[\\/]src[\\/]client[\\/]import\.ts$/.test(file);
+      const barrel = !surface && /[\\/](index|import)\.ts$/.test(file);
+
+      if (barrel && marked) failures.push(`${path} is a barrel and must not declare a boundary`);
+      if (surface && !marked) failures.push(`${path} must open with "use client"`);
+      if (!barrel && !marked && (file.endsWith(".tsx") || CLIENT_SOURCE.test(source))) {
+        failures.push(`${path} renders or calls a hook and must open with "use client"`);
+      }
+      if (!marked) continue;
+
+      const built = join(dir, "dist", relative(join(dir, "src"), file).replace(/\.tsx?$/, ".js"));
+      if (!existsSync(built)) continue;
+      checked += 1;
+      if (!readFileSync(built, "utf8").startsWith('"use client";')) {
+        failures.push(`${rel(built)} lost its "use client" in the build`);
+      }
+    }
+  }
+  if (checked === 0) return "no client package dist/ — run `pnpm build:packages` first";
+  return null;
 });
 
 // ── 8 — no server code in the client bundle ──────────────────────────────────
@@ -360,55 +409,68 @@ const ENV_FINGERPRINTS = [
 ];
 const ENTRY_FINGERPRINTS = ["সংরক্ষণ"];
 
+// One entry per web app: where its client build lands, and the command that makes it.
+// An app with no build fails here rather than skipping, so neither is left unchecked.
 const CLIENT_OUTPUTS = [
-  "apps/web/.output/public/_build/assets",
-  "apps/web/dist/client/assets",
-  "apps/web/.output/public/assets",
+  {
+    app: "apps/web/tanstack",
+    build: "pnpm --filter @loadbearing/web-tanstack build",
+    dirs: [".output/public/_build/assets", "dist/client/assets", ".output/public/assets"],
+    // Vite names its entry chunk `index-<hash>.js`.
+    entry: /(^|[\\/])(index|entry|main)[.-][^\\/]*\.js$/,
+  },
+  {
+    app: "apps/web/next",
+    build: "pnpm --filter @loadbearing/web-next build",
+    dirs: [".next/static/chunks"],
+    // Next's shared runtime and the App Router's entry: `main-<hash>.js`, `main-app-<hash>.js`.
+    entry: /(^|[\\/])main-app-[^\\/]*\.js$/,
+  },
 ];
 
 assert("no server code in the client bundle", (failures) => {
-  const dir = CLIENT_OUTPUTS.map((c) => join(ROOT, c)).find((c) => existsSync(c));
-  if (!dir) return "apps/web has no client build — run `pnpm --filter @loadbearing/web build`";
+  for (const output of CLIENT_OUTPUTS) {
+    if (!existsSync(join(ROOT, output.app))) continue;
+    const dir = output.dirs.map((c) => join(ROOT, output.app, c)).find((c) => existsSync(c));
+    if (!dir) return `${output.app} has no client build — run \`${output.build}\``;
 
-  const assets = walk(dir, [".js", ".mjs", ".css"]);
+    const assets = walk(dir, [".js", ".mjs", ".css"]);
 
-  // A grep over an empty folder passes silently and gives false confidence forever.
-  if (assets.length === 0) {
-    failures.push(`${rel(dir)} contains no assets — the output path moved, fix this script`);
-    return null;
-  }
-
-  // The whole assertion is a grep over an artefact, so it is only worth as much as the
-  // artefact is current. A green run against a bundle built before the edit under review
-  // is how the client boundary was last reported clean while it was not.
-  const sources = walk(join(ROOT, "apps/web/src"), [".ts", ".tsx", ".css"]);
-  if (newestMtime(sources) > newestMtime(assets)) {
-    failures.push(
-      "apps/web/.output is older than apps/web/src — rebuild before trusting this assertion",
-    );
-    return null;
-  }
-
-  for (const file of assets) {
-    const source = readFileSync(file, "utf8");
-
-    for (const print of [...SERVER_FINGERPRINTS, ...EMAIL_FINGERPRINTS, ...ENV_FINGERPRINTS]) {
-      if (source.includes(print)) failures.push(`${rel(file)} contains "${print}"`);
+    // A grep over an empty folder passes silently and gives false confidence forever.
+    if (assets.length === 0) {
+      failures.push(`${rel(dir)} contains no assets — the output path moved, fix this script`);
+      continue;
     }
-  }
 
-  // A locale string in a lazily-loaded chunk is the split working as designed. It
-  // is only a failure in the entry chunk, which is what "not a static import" means.
-  const entry = assets.find((f) => /(^|[\\/])(index|entry|main)[.-][^\\/]*\.js$/.test(f));
-  if (!entry) {
-    failures.push("could not identify an entry chunk — fix this script rather than skipping");
-    return null;
-  }
+    // Only worth as much as the artefact is current: a green run against a bundle built
+    // before the edit under review is how the boundary was last reported clean while it was not.
+    const sources = walk(join(ROOT, output.app, "src"), [".ts", ".tsx", ".css"]);
+    if (newestMtime(sources) > newestMtime(assets)) {
+      failures.push(`${rel(dir)} is older than ${output.app}/src — rebuild before trusting this`);
+      continue;
+    }
 
-  const entrySource = readFileSync(entry, "utf8");
-  for (const print of ENTRY_FINGERPRINTS) {
-    if (entrySource.includes(print)) {
-      failures.push(`${rel(entry)} statically includes a non-English locale ("${print}")`);
+    for (const file of assets) {
+      const source = readFileSync(file, "utf8");
+
+      for (const print of [...SERVER_FINGERPRINTS, ...EMAIL_FINGERPRINTS, ...ENV_FINGERPRINTS]) {
+        if (source.includes(print)) failures.push(`${rel(file)} contains "${print}"`);
+      }
+    }
+
+    // A locale string in a lazily-loaded chunk is the split working as designed. It is
+    // only a failure in the entry chunk, which is what "not a static import" means.
+    const entry = assets.find((f) => output.entry.test(f));
+    if (!entry) {
+      failures.push(`${output.app}: no entry chunk found — fix this script rather than skipping`);
+      continue;
+    }
+
+    const entrySource = readFileSync(entry, "utf8");
+    for (const print of ENTRY_FINGERPRINTS) {
+      if (entrySource.includes(print)) {
+        failures.push(`${rel(entry)} statically includes a non-English locale ("${print}")`);
+      }
     }
   }
 
@@ -589,33 +651,27 @@ assert("the rule files route to every opinions page", (failures) => {
     failures.push("AGENTS.md points at neither docs/ai/index.md nor the rulebook contents");
   }
 
-  // CLAUDE.md `@`-imports every rule file, which is what makes the rulebook load at the
-  // start of a session instead of when an agent thinks to go looking. A rule nobody
-  // imports is the failure this whole assertion exists for, one layer up: it is routed
-  // to, it is correct, and it silently stops being loaded. Skipped when CLAUDE.md is
-  // absent — it is Claude Code's file, and deleting it is a supported choice that leaves
-  // the routers above as the only path in.
-  const claudeMd = join(ROOT, "CLAUDE.md");
+  // AGENTS.md `@`-imports every rule file — CLAUDE.md imports it (§33) — which is
+  // what makes the rulebook load at the start of a Claude Code session instead of when an
+  // agent thinks to go looking, and names every file for an agent that does not inline
+  // imports. A rule nobody imports is the failure this whole assertion exists for, one
+  // layer up: it is routed to, it is correct, and it silently stops being loaded.
+  const imported = new Set(
+    [...briefSource.matchAll(/^@(\S+\.md)\s*$/gm)].map((match) => match[1] ?? ""),
+  );
 
-  if (existsSync(claudeMd)) {
-    const claudeSource = readFileSync(claudeMd, "utf8");
-    const imported = new Set(
-      [...claudeSource.matchAll(/^@(\S+\.md)\s*$/gm)].map((match) => match[1] ?? ""),
-    );
-
-    for (const file of ruleFiles) {
-      if (file === "index.md") continue;
-      if (!imported.has(`${RULES_DIR}/${file}`)) {
-        failures.push(`CLAUDE.md does not @-import ${RULES_DIR}/${file}, so it never loads`);
-      }
+  for (const file of ruleFiles) {
+    if (file === "index.md") continue;
+    if (!imported.has(`${RULES_DIR}/${file}`)) {
+      failures.push(`AGENTS.md does not @-import ${RULES_DIR}/${file}, so it never loads`);
     }
+  }
 
-    // An import naming a moved or deleted file fails silently — Claude Code inlines
-    // nothing and says nothing, which is the same missing chapter from the other side.
-    for (const target of imported) {
-      if (!existsSync(join(ROOT, target))) {
-        failures.push(`CLAUDE.md @-imports ${target}, which does not exist`);
-      }
+  // An import naming a moved or deleted file fails silently — Claude Code inlines
+  // nothing and says nothing, which is the same missing chapter from the other side.
+  for (const target of imported) {
+    if (!existsSync(join(ROOT, target))) {
+      failures.push(`AGENTS.md @-imports ${target}, which does not exist`);
     }
   }
 
@@ -808,8 +864,8 @@ const PATH_EXEMPT = [
   /^apps\/desktop/,
   /^apps\/api/,
   // A generated artefact, present only after a build.
-  /^apps\/web\/src\/route-tree\.gen\.ts$/,
-  /^apps\/web\/\.output\//,
+  /^apps\/web\/[^/]+\/src\/route-tree\.gen\.ts$/,
+  /^apps\/web\/[^/]+\/\.output\//,
   /\/dist\//,
   // Untracked by design.
   /^\.env$/,
@@ -1073,8 +1129,12 @@ assert("every package with tests typechecks them", (failures) => {
   let checked = 0;
 
   for (const base of roots.filter(existsSync)) {
-    for (const name of readdirSync(base)) {
+    const dirs = readdirSync(base).flatMap((name) => {
       const dir = join(base, name);
+      return existsSync(join(dir, "package.json")) ? [dir] : nestedApps(dir);
+    });
+
+    for (const dir of dirs) {
       if (!existsSync(join(dir, "tests"))) continue;
 
       const config = typecheckConfig(dir);
@@ -1102,7 +1162,7 @@ assert("every package with tests typechecks them", (failures) => {
 
 // ── 20 — every migration is safe on a table that already holds rows ──────────
 //
-// `pnpm db:generate` emits the unsafe form by default: `CREATE UNIQUE INDEX` over
+// `pnpm db generate` emits the unsafe form by default: `CREATE UNIQUE INDEX` over
 // whatever is there, and `ADD COLUMN ... NOT NULL` with no default. Both are correct on
 // an empty table and abort halfway through a deploy on a populated one.
 
@@ -1453,12 +1513,12 @@ function schemaKeys() {
 
   const found = [];
 
-  for (const name of readdirSync(apps)) {
-    const file = join(apps, name, "src/env.ts");
+  for (const dir of sourceDirs().filter((d) => rel(d).startsWith("apps/"))) {
+    const file = join(dir, "src/env.ts");
     if (!existsSync(file)) continue;
 
     for (const key of readFileSync(file, "utf8").matchAll(/^\s{4}([A-Z][A-Z0-9_]*):\s/gm)) {
-      found.push({ app: name, key: key[1] ?? "" });
+      found.push({ app: rel(dir).slice("apps/".length), key: key[1] ?? "" });
     }
   }
 
@@ -1487,7 +1547,7 @@ function composeVariables() {
   return found;
 }
 
-// `WEB_PORT` is the one `.env.example` key compose does not read — `apps/web/vite.config.ts`
+// `WEB_PORT` is the one `.env.example` key compose does not read — `apps/web/tanstack/vite.config.ts`
 // does, and a config file is the other thing allowed to touch `process.env`.
 const NOT_A_SCHEMA_KEY_ELSEWHERE = new Set(["WEB_PORT"]);
 
@@ -1518,32 +1578,43 @@ assert("`.env.example` documents every key an app requires", (failures) => {
   }
 });
 
-// ── 26 — every script above `src/` is typechecked ────────────────────────────
+// ── 26 — runnable scripts live in `script/`, and `script/` is typechecked ─────────
 //
-// A runnable script at a package root is code nothing imports, so nothing but `tsc`
-// can notice when a signature under it moves. `platform-grant.ts` sat outside its own
-// `include` and called a two-argument `TransactionScope.within` that had taken three
-// for a phase — a `TypeError` at the moment somebody needed the first platform admin.
+// A package root holds its manifest, tool configs, type shims and folders. A runnable
+// script there is one more loose file nothing names the kind of: infrastructure's root had
+// grown to fifteen before they moved to `script/`, which sits above `src/` for the same
+// reason they did — a barrel must never run one.
+//
+// And nothing imports a script, so nothing but `tsc` notices when a signature under it
+// moves. `platform-grant.ts` sat outside its own `include` and called a two-argument
+// `TransactionScope.within` that had taken three — a `TypeError` at the moment somebody
+// needed the first platform admin.
 
-// `*.config.ts` is the exemption, and it is a category rather than a list: a tool config
-// is consumed by its own tool, which supplies types this `tsconfig` does not name.
-const TOOL_CONFIG = /\.config\.ts$/;
+// Categories, not a list: a tool config is consumed by its own tool, a declaration file is
+// types rather than code, and a test setup file is the test runner's config by another name.
+const ROOT_ALLOWED = /(\.config\.(ts|mts|js|mjs)|\.d\.ts|^vitest\.setup\.ts)$/;
+// The production entry that forks the web workers: an app's entry, like `main.ts`, not a
+// script anyone runs by hand.
+const ROOT_ENTRIES = new Set(["apps/web/tanstack/cluster.mjs", "apps/web/next/cluster.mjs"]);
 
-assert("every script above `src/` is in its package's tsconfig", (failures) => {
+assert("runnable scripts live in `script/`, and `script/` is typechecked", (failures) => {
   const dirs = sourceDirs();
   if (dirs.length === 0) return "no packages or apps to read";
 
   for (const dir of dirs) {
-    const config = join(dir, "tsconfig.json");
-    if (!existsSync(config)) continue;
-
-    const include = readFileSync(config, "utf8");
-
     for (const file of readdirSync(dir)) {
-      if (!file.endsWith(".ts") || file.endsWith(".d.ts") || TOOL_CONFIG.test(file)) continue;
-      if (include.includes(`"${file}"`)) continue;
+      const path = rel(join(dir, file));
+      if (!/\.(ts|mts|js|mjs)$/.test(file) || ROOT_ALLOWED.test(file)) continue;
+      if (ROOT_ENTRIES.has(path) || !statSync(join(dir, file)).isFile()) continue;
+      failures.push(`${path}: a script at the package root — move it to ${rel(dir)}/script/`);
+    }
 
-      failures.push(`${rel(join(dir, file))}: not in ${rel(config)}, so nothing typechecks it`);
+    const scripts = join(dir, "script");
+    const config = join(dir, "tsconfig.json");
+    if (!existsSync(scripts) || !existsSync(config)) continue;
+    const typed = readdirSync(scripts).some((file) => file.endsWith(".ts"));
+    if (typed && !readFileSync(config, "utf8").includes('"script/**/*.ts"')) {
+      failures.push(`${rel(config)}: does not include "script/**/*.ts", so nothing typechecks it`);
     }
   }
 });
@@ -1697,19 +1768,20 @@ assert("every permission in the catalog gates a procedure", (failures) => {
   }
 });
 
-// ── 29 — the four shard readers run one algorithm ──────────────────────
+// ── 29 — the shard readers run one algorithm ──────────────────────
 //
 // `DATABASE_SHARD_<n>_URL` is parsed in four places and cannot be parsed in one: each
 // app declares the environment it needs, and the scripts above
-// `packages/infrastructure/src` cannot import an app. So the copies stay and the rule
+// `packages/infrastructure/script/` cannot import an app. So the copies stay and the rule
 // does not — two of them once disagreed about an empty value, and the odd one out threw
 // an error naming shard 1 as its own missing predecessor.
 
 const SHARD_READERS = [
-  "apps/web/src/env.ts",
+  "apps/web/tanstack/src/env.ts",
+  "apps/web/next/src/env.ts",
   "apps/worker/src/env.ts",
   "apps/realtime/src/env.ts",
-  "packages/infrastructure/shard-env.ts",
+  "packages/infrastructure/script/shard-env.ts",
 ];
 
 // The body only. The infrastructure copy names its return type where the three apps inline
@@ -1734,7 +1806,7 @@ function shardReaderBody(file) {
     .trim();
 }
 
-assert("the four shard readers run one algorithm", (failures) => {
+assert("the shard readers run one algorithm", (failures) => {
   const bodies = new Map();
   let present = 0;
 
@@ -1766,6 +1838,91 @@ assert("the four shard readers run one algorithm", (failures) => {
   }
 });
 
+// ── 29b — both web apps read one environment ────────────────────────────────
+//
+// One active web app per deployment, against the same `.env`, so the two schemas are one
+// file in two places: only the framework's server-only marker above the first blank line
+// may differ. A key added to one and not the other is a deploy that boots on one framework.
+
+const WEB_ENVS = ["apps/web/tanstack/src/env.ts", "apps/web/next/src/env.ts"];
+
+assert("both web apps read one environment", (failures) => {
+  const bodies = WEB_ENVS.filter((file) => existsSync(join(ROOT, file))).map((file) => {
+    const source = readFileSync(join(ROOT, file), "utf8");
+    return { file, body: source.slice(source.indexOf("\n\n")) };
+  });
+  if (bodies.length < 2) return "fewer than two web apps to compare";
+
+  const [first, second] = bodies;
+  if (first && second && first.body !== second.body) {
+    failures.push(`${second.file} differs from ${first.file} below the server-only marker`);
+  }
+  return null;
+});
+
+// ── 29c — both web apps serve the same paths ───────────────────────────────
+//
+// Two apps, one product: a page or endpoint added to one and not the other is a feature
+// that exists on one framework only. Compared as URL shapes — a parameter is `:` and a
+// catch-all `*` — so the two routers' file conventions do not matter.
+
+// Deliberate differences, each with its reason. Empty: the two apps are at parity.
+const WEB_PARITY_GAPS = new Map();
+
+// `createFileRoute("/(shell)/docs/$space/$")` → `/docs/:/*`. A layout collapses onto its
+// index, which the set below absorbs.
+function tanstackPaths(dir) {
+  const out = new Set();
+  for (const file of walk(dir, [".ts", ".tsx"])) {
+    if (/[\\/]-[^\\/]*$/.test(file) || file.endsWith(".gen.ts")) continue;
+    for (const match of readFileSync(file, "utf8").matchAll(/createFileRoute\("([^"]+)"\)/g)) {
+      const path = (match[1] ?? "")
+        .replace(/\/\([^)]*\)/g, "")
+        .replace(/\/_[^/]+/g, "")
+        .replace(/\/index$/, "")
+        .replace(/\/\$$/, "/*")
+        .replace(/\/\$[^/]+/g, "/:")
+        .replace(/\/$/, "");
+      out.add(path || "/");
+    }
+  }
+  return out;
+}
+
+// `app/(shell)/docs/[space]/[[...path]]/page.tsx` → `/docs/:/*`.
+function nextPaths(dir) {
+  const out = new Set();
+  for (const file of walk(dir, [".ts", ".tsx"])) {
+    if (!/[\\/](page\.tsx|route\.ts)$/.test(file)) continue;
+    const segments = relative(dir, dirname(file))
+      .split(/[\\/]/)
+      .filter((segment) => segment && !/^\(.*\)$/.test(segment))
+      .map((segment) => (/^\[\[?\.\.\./.test(segment) ? "*" : /^\[/.test(segment) ? ":" : segment));
+    out.add(`/${segments.join("/")}`);
+  }
+  return out;
+}
+
+assert("both web apps serve the same paths", (failures) => {
+  const tanstack = join(ROOT, "apps/web/tanstack/src/route");
+  const next = join(ROOT, "apps/web/next/src/app");
+  if (!existsSync(tanstack) || !existsSync(next)) return "fewer than two web apps to compare";
+
+  const left = tanstackPaths(tanstack);
+  const right = nextPaths(next);
+  for (const path of left) {
+    if (!right.has(path) && !WEB_PARITY_GAPS.has(path)) {
+      failures.push(`${path}: served by apps/web/tanstack, not by apps/web/next`);
+    }
+  }
+  for (const path of right) {
+    if (!left.has(path) && !WEB_PARITY_GAPS.has(path)) {
+      failures.push(`${path}: served by apps/web/next, not by apps/web/tanstack`);
+    }
+  }
+  return null;
+});
+
 // ── 30 — every inline widget is placed by a literal key ─────────────────
 //
 // A zone widget is placed by its zone. An inline one has no zone, so the only proof it is
@@ -1775,9 +1932,8 @@ assert("the four shard readers run one algorithm", (failures) => {
 // `feature` and the apps: `ui` cannot name a widget, and the rest render nothing.
 function widgetPlacementFiles() {
   const dirs = [join(ROOT, "packages/feature/src")];
-  const apps = join(ROOT, "apps");
-  if (existsSync(apps)) {
-    for (const name of readdirSync(apps)) dirs.push(join(apps, name, "src"));
+  for (const dir of sourceDirs().filter((d) => rel(d).startsWith("apps/"))) {
+    dirs.push(join(dir, "src"));
   }
   return dirs.flatMap((dir) => walk(dir, [".tsx", ".ts"]));
 }
@@ -1865,7 +2021,7 @@ assert("every flag is live", (failures) => {
 // ── 32 — no colour outside the twelve ──────────────────────────────────────
 //
 // Tailwind's palette is reset to the twelve, so `bg-red-500` generates nothing, but an
-// arbitrary value compiles: `text-[#fff]` is a colour no theme knows and `check:contrast`
+// arbitrary value compiles: `text-[#fff]` is a colour no theme knows and `check contrast`
 // never sees. The same holds for a literal in a `style` prop or in any stylesheet outside
 // `style/color/`. `style/token.css` may write `oklch(0 0 0 / <alpha>)` for a shadow, and only that.
 
@@ -1879,7 +2035,7 @@ const STYLE_COLOUR =
 const CSS_COLOUR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklab|lab|lch|hwb)\(|\boklch\(/;
 
 assert("no colour outside the twelve", (failures) => {
-  const roots = ["packages/ui/src", "packages/feature/src", "apps/web/src"].map((dir) =>
+  const roots = ["packages/ui/src", "packages/feature/src", "apps/web/tanstack/src"].map((dir) =>
     join(ROOT, dir),
   );
 
@@ -1906,6 +2062,88 @@ assert("no colour outside the twelve", (failures) => {
       if (hit) failures.push(`${rel(file)}:${index + 1}: \`${hit}\` is a literal colour`);
     });
   }
+});
+
+// ── 33 — every agent reads one copy ─────────────────────────────────────────
+//
+// Claude Code reads CLAUDE.md and `.claude/skills/`; Codex and most others read AGENTS.md
+// and `.agents/skills/`. Two real copies of one instruction drift, and silently: each
+// agent follows its own and both look obeyed. So every one of those files is a pointer
+// written as an `@` line — Claude Code inlines it, any other agent reads it as a path.
+// CLAUDE.md is exactly `@AGENTS.md`; a SKILL.md is the frontmatter an agent decides by
+// plus `@docs/ai/skills/<name>.md`, and nothing else. A body with prose in it is the
+// second copy starting, and a run book with no SKILL.md is a skill no agent finds.
+//
+// The description is the one thing written twice, because an agent reads it before it
+// loads anything. It must match the run book's word for word.
+
+const SKILLS_DIR = "docs/ai/skills";
+const SKILL_HOMES = [".claude/skills", ".agents/skills"];
+
+function frontmatterKey(text, key) {
+  const block = /^---\n([\s\S]*?)\n---/.exec(text)?.[1] ?? "";
+  return new RegExp(`^${key}:\\s*(.+)$`, "m").exec(block)?.[1]?.trim() ?? null;
+}
+
+assert("every agent reads one copy", (failures) => {
+  const claudeMd = join(ROOT, "CLAUDE.md");
+
+  if (existsSync(claudeMd) && readFileSync(claudeMd, "utf8").trim() !== "@AGENTS.md") {
+    failures.push("CLAUDE.md is not exactly `@AGENTS.md` — two briefs drift apart");
+  }
+
+  const books = join(ROOT, SKILLS_DIR);
+  const names = existsSync(books)
+    ? readdirSync(books)
+        .filter((f) => f.endsWith(".md") && f !== "index.md")
+        .map((f) => basename(f, ".md"))
+    : [];
+
+  for (const name of names) {
+    const description = frontmatterKey(
+      readFileSync(join(books, `${name}.md`), "utf8"),
+      "description",
+    );
+    if (!description) {
+      failures.push(
+        `${SKILLS_DIR}/${name}.md has no description, so no agent knows when to load it`,
+      );
+    }
+
+    for (const home of SKILL_HOMES) {
+      const skill = join(ROOT, home, name, "SKILL.md");
+      const shown = `${home}/${name}/SKILL.md`;
+      if (!existsSync(skill)) {
+        failures.push(`${shown} is missing, so no agent finds ${SKILLS_DIR}/${name}.md`);
+        continue;
+      }
+
+      const text = readFileSync(skill, "utf8");
+      if (frontmatterKey(text, "name") !== name) {
+        failures.push(`${shown} has no \`name: ${name}\` in its frontmatter`);
+      }
+      if (frontmatterKey(text, "description") !== description) {
+        failures.push(`${shown}'s description differs from ${SKILLS_DIR}/${name}.md's`);
+      }
+      if (text.replace(/^---\n[\s\S]*?\n---/, "").trim() !== `@${SKILLS_DIR}/${name}.md`) {
+        failures.push(`${shown}'s body is not exactly \`@${SKILLS_DIR}/${name}.md\``);
+      }
+    }
+  }
+
+  // The other direction: a skill folder whose run book was renamed or deleted, or that
+  // was written in full and never had one.
+  for (const home of SKILL_HOMES) {
+    const dir = join(ROOT, home);
+    if (!existsSync(dir)) continue;
+    for (const entry of readdirSync(dir)) {
+      if (!names.includes(entry)) {
+        failures.push(`${home}/${entry} has no run book at ${SKILLS_DIR}/${entry}.md`);
+      }
+    }
+  }
+
+  return null;
 });
 
 let failed = 0;

@@ -146,6 +146,15 @@ export class PlatformQueries {
     });
   }
 
+  // What is in force for the assistant, embeddings and Google sign-in, and from where.
+  public static settings(client: ApiClient) {
+    return queryOptions({
+      queryKey: QueryKeys.platform.settings(),
+      queryFn: () => client.platform.settings(),
+      staleTime: 60_000,
+    });
+  }
+
   // One organization's mail server, or null when it falls back (`26.11`).
   public static mailSettings(client: ApiClient, organizationId: OrganizationId) {
     return queryOptions({

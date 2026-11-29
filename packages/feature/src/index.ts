@@ -1,5 +1,3 @@
-"use client";
-
 export {
   ActiveSessionList,
   type ActiveSessionListProps,
@@ -157,6 +155,7 @@ export {
   PlanList,
   PlatformNav,
   type PlatformNavProps,
+  PlatformSettingsForm,
   PlatformStatusPanel,
   ProjectionGapsPanel,
   ProjectionPolicyForm,

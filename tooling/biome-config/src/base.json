@@ -78,7 +78,8 @@
         "packages/errors/**",
         "packages/content/**",
         "packages/asset/**",
-        "apps/web/src/**"
+        "packages/web-shell/**",
+        "apps/web/*/src/**"
       ],
       "linter": {
         "rules": {
@@ -92,6 +93,7 @@
                   "@loadbearing/composition": "Server-only. Cross the boundary via @loadbearing/contracts.",
                   "@loadbearing/application": "Server-only. Cross the boundary via @loadbearing/contracts.",
                   "@loadbearing/api-server": "Server-only. Cross the boundary via @loadbearing/contracts.",
+                  "@loadbearing/web-server": "Server-only. Import it from the app's src/server/ only.",
                   "drizzle-orm": "Server-only dependency. It must never appear in a client bundle.",
                   "pg": "Server-only dependency. It must never appear in a client bundle.",
                   "ioredis": "Server-only dependency. It must never appear in a client bundle.",
@@ -105,7 +107,7 @@
       }
     },
     {
-      "includes": ["apps/web/src/server/**", "**/*.server.ts"],
+      "includes": ["apps/web/*/src/server/**", "**/*.server.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -115,7 +117,7 @@
       }
     },
     {
-      "includes": ["apps/*/src/env.ts"],
+      "includes": ["apps/*/src/env.ts", "apps/web/*/src/env.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -138,23 +140,18 @@
         "apps/*/*.config.mts",
         "apps/*/*.config.js",
         "apps/*/*.config.mjs",
-        "packages/auth/tables.ts",
-        "apps/web/tests/smoke/support/server.ts",
+        "apps/web/*/*.config.ts",
+        "apps/web/*/*.config.mts",
+        "apps/web/*/*.config.js",
+        "apps/web/*/*.config.mjs",
+        "packages/*/script/**",
+        "apps/web/*/script/**",
+        "tooling/web-smoke/tests/support/server.ts",
         "packages/composition/tests/support/config.ts",
         "packages/infrastructure/tests/support/database.ts",
-        "packages/infrastructure/clickhouse-migrate.ts",
-        "packages/infrastructure/migrate.ts",
-        "packages/infrastructure/partitions.ts",
-        "packages/infrastructure/platform-grant.ts",
-        "packages/infrastructure/queue-replay.ts",
-        "packages/infrastructure/ai-reindex.ts",
-        "packages/infrastructure/doc-bench.ts",
-        "packages/infrastructure/doc-rerender.ts",
-        "packages/infrastructure/seed.ts",
-        "packages/infrastructure/shard-env.ts",
-        "packages/infrastructure/smoke.ts",
-        "apps/web/cluster.mjs",
+        "apps/web/*/cluster.mjs",
         "tooling/scripts/boot-smoke.mjs",
+        "tooling/web-smoke/*.config.ts",
         "tooling/scripts/check-architecture.mjs"
       ],
       "linter": {
@@ -188,18 +185,7 @@
     {
       "includes": [
         "**/*.mjs",
-        "packages/auth/tables.ts",
-        "packages/infrastructure/clickhouse-migrate.ts",
-        "packages/infrastructure/migrate.ts",
-        "packages/infrastructure/partition-ddl.ts",
-        "packages/infrastructure/partitions.ts",
-        "packages/infrastructure/platform-grant.ts",
-        "packages/infrastructure/queue-replay.ts",
-        "packages/infrastructure/ai-reindex.ts",
-        "packages/infrastructure/doc-bench.ts",
-        "packages/infrastructure/doc-rerender.ts",
-        "packages/infrastructure/seed.ts",
-        "packages/infrastructure/smoke.ts",
+        "packages/*/script/**",
         "packages/infrastructure/tests/smoke/fan-out.smoke.spec.ts",
         "packages/infrastructure/tests/smoke/routed.smoke.spec.ts",
         "packages/infrastructure/tests/smoke/tenant-ceiling.smoke.spec.ts",

@@ -36,7 +36,10 @@ lists every file, folder by folder, with one or two plain sentences on what it d
 | [API client](api-client.md) | `packages/api-client/` | 29 | The typed API client and the sign-in client wrappers. |
 | [Query (data fetching and caching)](query.md) | `packages/query/` | 78 | Cached reads and writes for React with TanStack Query, and the live stream in the browser. |
 | [Feature (the screens' building blocks)](feature.md) | `packages/feature/` | 164 | The screens' building blocks: forms, lists and panels for every feature. |
-| [The web app](app-web.md) | `apps/web/` | 121 | The website and API server: every page, the API, sign-in and the public docs. |
+| [web-shell](web-shell.md) | `packages/web-shell/` | 26 | What both web apps share in the browser: the stores, the API addresses, the page guard's answers. |
+| [web-server](web-server.md) | `packages/web-server/` | 32 | What both web apps share on the server: the container, the endpoints, the readers. |
+| [The TanStack web app](app-web-tanstack.md) | `apps/web/tanstack/` | 99 | The website and API server on TanStack Start: every page, the API, sign-in and the public docs. |
+| [The Next.js web app](app-web-next.md) | `apps/web/next/` | 142 | The same website on Next.js. One of the two runs per deployment. |
 | [The worker](app-worker.md) | `apps/worker/` | 43 | The background process: queues, email, notifications, indexing and scheduled housekeeping. |
 | [The realtime app](app-realtime.md) | `apps/realtime/` | 18 | The process that holds every open live stream and forwards events from Redis. |
 
@@ -69,8 +72,8 @@ Every package and app follows the same shape:
 | `docs/` | The package's own reference pages: why each export is shaped the way it is. |
 | `package.json`, `tsconfig.json`, `tsup.config.ts`, `vitest.config.ts` | The manifest, TypeScript settings, build settings and test settings. |
 
-Scripts you run by hand (such as `migrate.ts` and `seed.ts`) sit above `src/`, so importing a folder
-can never run them by accident.
+Scripts you run by hand (such as `migrate.ts` and `seed-dev.ts`) sit in `script/`, above `src/`, so
+importing a folder can never run them by accident.
 
 ## How to read a file name
 

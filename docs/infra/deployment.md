@@ -1,5 +1,5 @@
 ---
-title: deployment
+title: Deployment
 description: One VPS now, managed services later — what changes, what never changes, and the order to move things in when it stops fitting on one box.
 ---
 
@@ -107,13 +107,13 @@ services:
 
   # ── the applications, which are containers here ───────────
   web:
-    build: { context: .., dockerfile: apps/web/Dockerfile }
+    build: { context: .., dockerfile: apps/web/tanstack/Dockerfile }
     restart: unless-stopped
     # One web process per core: rendering is single-threaded, and one process leaves the
     # other cores idle. cluster.mjs forwards SIGTERM, drains each worker and restarts a
     # crashed one. It starts no more than WEB_DATABASE_CONNECTIONS / DATABASE_POOL_MAX
     # processes, and refuses a WEB_PROCESSES whose product is over that budget.
-    command: ["node", "apps/web/cluster.mjs"]
+    command: ["node", "apps/web/tanstack/cluster.mjs"]
     env_file: [.env.production]
     environment:
       APP: web
@@ -250,7 +250,7 @@ which reads `process.env` in exactly two files.
 ```bash
 git pull
 docker compose -f docker-compose.yml -f docker-compose.prod.yml build web worker
-docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm web pnpm db:migrate
+docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm web pnpm db migrate
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
 ```
 
@@ -324,7 +324,7 @@ An answer is slow I/O, not CPU. One worker process holds **`WORKER_ASSISTANT_CON
 once** (default 32); throughput is that divided by answer duration, and the excess waits in the
 `assistant` queue rather than being refused.
 
-`pnpm assistant:load` measures it, against `ASSISTANT_PROVIDER=fake` with `ASSISTANT_FAKE_DELAY_MS`
+`pnpm ops assistant-load` measures it, against `ASSISTANT_PROVIDER=fake` with `ASSISTANT_FAKE_DELAY_MS`
 set to a realistic duration. Measured 2026-11-10 on one 4-core, 16 GB laptop running `pnpm dev`, every
 container and the load generator; each row is 240 questions from 60 users, ~3 s of streaming each:
 

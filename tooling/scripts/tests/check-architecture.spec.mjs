@@ -1,8 +1,8 @@
 // Each assertion run against a tree that violates it, and against one that does not.
 //
 // The script derives ROOT from its own location, so a fixture is a temporary tree with a
-// copy of it under `tooling/scripts/` — no ROOT parameter to thread through thirty-two
-// assertions, and the thing under test is the file the repository actually runs.
+// copy of it under `tooling/scripts/` — no ROOT parameter to thread through every
+// assertion, and the thing under test is the file the repository actually runs.
 
 // @ts-check
 
@@ -42,8 +42,9 @@ const BASE = {
     "",
   ].join("\n"),
   "AGENTS.md":
-    "Start at docs/ai/index.md. The rulebook is [layering](docs/ai/rules/layering.md).\n",
-  "CLAUDE.md": "@docs/ai/rules/layering.md\n",
+    "Start at docs/ai/index.md. The rulebook is [layering](docs/ai/rules/layering.md).\n\n" +
+    "@docs/ai/rules/layering.md\n",
+  "CLAUDE.md": "@AGENTS.md\n",
   "docs/index.md": "Docs.\n",
   // Relative, not `docs/ai/rules/…`: §12 resolves a root-anchored target from the root,
   // §15 resolves every target the way a renderer does, and only one of those is a link
@@ -142,7 +143,7 @@ describe("the fixture harness", () => {
   it("reports every assertion, and none of them fails on a clean tree", async () => {
     const results = await run();
 
-    expect(results).toHaveLength(32);
+    expect(results).toHaveLength(36);
     for (const { name, status } of results) {
       expect(status, `${name} failed on the base fixture`).not.toBe("✗");
     }
@@ -308,6 +309,111 @@ describe('7 — "use client" only in ui, query, feature', () => {
   });
 });
 
+describe('7 — "use client" is per file in the client packages', () => {
+  const NAME = '`"use client"` is per file in ui, query, feature, and survives the build';
+  const CLIENT = '"use client";\nexport const Card = () => null;\n';
+
+  it("passes a marked component beside a plain barrel and its built copy", async () => {
+    passes(
+      await run({
+        "packages/ui/package.json": PKG("ui"),
+        "packages/ui/src/index.ts": 'export { Card } from "./card.js";\n',
+        "packages/ui/src/card.tsx": CLIENT,
+        "packages/ui/dist/card.js": CLIENT,
+      }),
+      NAME,
+    );
+  });
+
+  it("catches a directive on a barrel, which makes every export client", async () => {
+    fails(
+      await run({
+        "packages/query/package.json": PKG("query"),
+        "packages/query/src/index.ts": '"use client";\nexport {};\n',
+      }),
+      NAME,
+      "is a barrel",
+    );
+  });
+
+  it("catches a hook or a component with no directive", async () => {
+    fails(
+      await run({
+        "packages/query/package.json": PKG("query"),
+        "packages/query/src/use-thing.ts": "export const useThing = () => useState(0);\n",
+      }),
+      NAME,
+      "must open with",
+    );
+  });
+
+  it("catches a build that dropped the directive", async () => {
+    fails(
+      await run({
+        "packages/ui/package.json": PKG("ui"),
+        "packages/ui/src/card.tsx": CLIENT,
+        "packages/ui/dist/card.js": "export const Card = () => null;\n",
+      }),
+      NAME,
+      "lost its",
+    );
+  });
+});
+
+describe("29b — both web apps read one environment", () => {
+  const NAME = "both web apps read one environment";
+  const BODY = "\n\nconst Schema = z.object({\n    DATABASE_URL: z.url(),\n});\n";
+
+  it("passes two files that differ only in the marker above the first blank line", async () => {
+    passes(
+      await run({
+        "apps/web/tanstack/src/env.ts": `import "@tanstack/react-start/server-only";${BODY}`,
+        "apps/web/next/src/env.ts": `import "server-only";${BODY}`,
+      }),
+      NAME,
+    );
+  });
+
+  it("catches a key one app's schema has and the other's does not", async () => {
+    fails(
+      await run({
+        "apps/web/tanstack/src/env.ts": `import "@tanstack/react-start/server-only";${BODY}`,
+        "apps/web/next/src/env.ts": `import "server-only";${BODY.replace("z.url(),", "z.url(),\n    EXTRA: z.string(),")}`,
+      }),
+      NAME,
+      "differs from",
+    );
+  });
+});
+
+describe("29c — both web apps serve the same paths", () => {
+  const NAME = "both web apps serve the same paths";
+  const ROUTE = (id) => `export const Route = createFileRoute("${id}")({});\n`;
+
+  it("passes a TanStack route and a Next page with the same shape", async () => {
+    passes(
+      await run({
+        "apps/web/tanstack/src/route/(app)/_authenticated/docs/$space/$.tsx": ROUTE(
+          "/(app)/_authenticated/docs/$space/$",
+        ),
+        "apps/web/next/src/app/(app)/docs/[space]/[[...path]]/page.tsx": "export default 1;\n",
+      }),
+      NAME,
+    );
+  });
+
+  it("catches a page one app serves and the other does not", async () => {
+    fails(
+      await run({
+        "apps/web/tanstack/src/route/(app)/roles.tsx": ROUTE("/(app)/roles"),
+        "apps/web/next/src/app/(app)/members/page.tsx": "export default 1;\n",
+      }),
+      NAME,
+      "/roles: served by apps/web/tanstack, not by apps/web/next",
+    );
+  });
+});
+
 describe("9 — every domain table declares organization_id", () => {
   it("catches a table without one", async () => {
     fails(
@@ -384,7 +490,7 @@ describe("12 — the rule files route to every opinions page", () => {
     );
   });
 
-  it("catches a rule file CLAUDE.md does not import", async () => {
+  it("catches a rule file AGENTS.md does not import", async () => {
     fails(
       await run({
         "docs/ai/rules/files.md": "Kebab-case. See docs/opinions/files.md.\n",
@@ -1072,7 +1178,8 @@ describe("25 — .env.example documents every key an app requires", () => {
   function tree(example, schema) {
     return {
       ".env.example": example,
-      "apps/web/src/env.ts": `const Env = z.object({\n${schema}\n});\n`,
+      "apps/web/tanstack/package.json": PKG("web-tanstack"),
+      "apps/web/tanstack/src/env.ts": `const Env = z.object({\n${schema}\n});\n`,
     };
   }
 
@@ -1128,63 +1235,64 @@ describe("25 — .env.example documents every key an app requires", () => {
   });
 });
 
-describe("26 — every script above src/ is typechecked", () => {
-  const NAME = "every script above `src/` is in its package's tsconfig";
+describe("26 — runnable scripts live in script/, and script/ is typechecked", () => {
+  const NAME = "runnable scripts live in `script/`, and `script/` is typechecked";
 
   const CONFIG = (include) =>
     JSON.stringify({ extends: "@loadbearing/tsconfig/library.json", include });
 
-  it("accepts a root script the tsconfig names", async () => {
+  it("accepts a script in script/ the tsconfig includes", async () => {
     passes(
+      await run({
+        "packages/application/tsconfig.json": CONFIG(["src/**/*.ts", "script/**/*.ts"]),
+        "packages/application/script/seed.ts": "export const seeded = true;\n",
+      }),
+      NAME,
+    );
+  });
+
+  // The rule this exists for: a loose file at the root names no kind, and they accumulate.
+  it("catches a script at the package root", async () => {
+    fails(
       await run({
         "packages/application/tsconfig.json": CONFIG(["src/**/*.ts", "seed.ts"]),
         "packages/application/seed.ts": "export const seeded = true;\n",
       }),
       NAME,
+      "packages/application/seed.ts",
     );
   });
 
-  // The failure this exists for: a script nothing imports, so nothing but `tsc` can
-  // notice when a signature under it moves.
-  it("catches a root script the tsconfig leaves out", async () => {
+  it("catches a loose .mjs at an app root too", async () => {
+    fails(
+      await run({ "apps/worker/package.json": "{}", "apps/worker/run.mjs": "export {};\n" }),
+      NAME,
+      "apps/worker/run.mjs",
+    );
+  });
+
+  // The failure that made the typecheck half: a script nothing imports, so nothing but
+  // `tsc` can notice when a signature under it moves.
+  it("catches a script/ folder the tsconfig leaves out", async () => {
     fails(
       await run({
         "packages/application/tsconfig.json": CONFIG(["src/**/*.ts"]),
-        "packages/application/seed.ts": "export const seeded = true;\n",
+        "packages/application/script/seed.ts": "export const seeded = true;\n",
       }),
       NAME,
-      "seed.ts",
+      "does not include",
     );
   });
 
-  // A category, not a list: a tool config is consumed by its own tool, which supplies
-  // types the package's `tsconfig` does not name.
-  it("exempts a tool config", async () => {
+  // Categories, not a list: each is consumed by its own tool, or is types rather than code.
+  it("exempts tool configs, declaration files and the test setup file", async () => {
     passes(
       await run({
         "packages/application/tsconfig.json": CONFIG(["src/**/*.ts"]),
         "packages/application/drizzle.config.ts": "export default {};\n",
         "packages/application/vitest.config.ts": "export default {};\n",
-      }),
-      NAME,
-    );
-  });
-
-  it("ignores a declaration file, which is types rather than code", async () => {
-    passes(
-      await run({
-        "packages/application/tsconfig.json": CONFIG(["src/**/*.ts"]),
-        "packages/application/web.d.ts": "declare const x: number;\n",
-      }),
-      NAME,
-    );
-  });
-
-  it("says nothing about a package with no tsconfig of its own", async () => {
-    passes(
-      await run({
-        "packages/application/seed.ts": "export const seeded = true;\n",
-        "packages/application/tsconfig.json": null,
+        "packages/application/vitest.setup.ts": "export {};\n",
+        "packages/application/highlight.d.ts": "export {};\n",
       }),
       NAME,
     );
@@ -1298,8 +1406,8 @@ describe("28 — every permission in the catalog gates a procedure", () => {
   });
 });
 
-describe("29 — the four shard readers run one algorithm", () => {
-  const NAME = "the four shard readers run one algorithm";
+describe("29 — the shard readers run one algorithm", () => {
+  const NAME = "the shard readers run one algorithm";
 
   // The rule all four carry, written once here. A fixture varies one copy of it.
   const reader = (guard) =>
@@ -1326,7 +1434,7 @@ describe("29 — the four shard readers run one algorithm", () => {
     "apps/realtime/package.json": PKG("realtime"),
     "apps/realtime/src/env.ts": reader(realtime),
     "packages/infrastructure/package.json": PKG("infrastructure"),
-    "packages/infrastructure/shard-env.ts": reader(script),
+    "packages/infrastructure/script/shard-env.ts": reader(script),
   });
 
   it("accepts four copies of one rule", async () => {
@@ -1341,7 +1449,7 @@ describe("29 — the four shard readers run one algorithm", () => {
   // The drift that happened: the scripts' copy and the apps' copies disagreed about an
   // empty value, and the odd one out threw naming shard 1 as its own predecessor.
   it("catches one copy that parses differently", async () => {
-    fails(await run(trees(1, 1, 0)), NAME, "packages/infrastructure/shard-env.ts");
+    fails(await run(trees(1, 1, 0)), NAME, "packages/infrastructure/script/shard-env.ts");
   });
 
   // A comment is not a difference. `withoutComments` runs first, which is what lets each
@@ -1507,5 +1615,70 @@ describe("32 — no colour outside the twelve", () => {
       NAME,
       "example.css:2",
     );
+  });
+});
+
+describe("33 — every agent reads one copy", () => {
+  const DESCRIPTION = "Run book. Use when adding a thing.";
+  const SKILL = `---\nname: add-thing\ndescription: ${DESCRIPTION}\n---\n\n@docs/ai/skills/add-thing.md\n`;
+  const LINKED = {
+    "docs/ai/skills/add-thing.md": `---\ntitle: Add\ndescription: ${DESCRIPTION}\n---\n\n# Add\n`,
+    ".claude/skills/add-thing/SKILL.md": SKILL,
+    ".agents/skills/add-thing/SKILL.md": SKILL,
+  };
+
+  it("passes a run book pointed at from both skill homes", async () => {
+    passes(await run(LINKED), "every agent reads one copy");
+  });
+
+  it("catches a CLAUDE.md that says more than `@AGENTS.md`", async () => {
+    fails(
+      await run({ "CLAUDE.md": "@AGENTS.md\n\nAlso, never use tabs.\n" }),
+      "every agent reads one copy",
+      "CLAUDE.md is not exactly",
+    );
+  });
+
+  it("catches a SKILL.md that carries the run book instead of pointing at it", async () => {
+    fails(
+      await run({
+        ...LINKED,
+        ".agents/skills/add-thing/SKILL.md": SKILL.replace("@docs", "Step 1. @docs"),
+      }),
+      "every agent reads one copy",
+      ".agents/skills/add-thing/SKILL.md's body is not exactly",
+    );
+  });
+
+  it("catches a description that drifted from the run book", async () => {
+    fails(
+      await run({
+        ...LINKED,
+        ".claude/skills/add-thing/SKILL.md": SKILL.replace("a thing", "things"),
+      }),
+      "every agent reads one copy",
+      "description differs",
+    );
+  });
+
+  it("catches a SKILL.md whose name does not match its folder", async () => {
+    fails(
+      await run({
+        ...LINKED,
+        ".claude/skills/add-thing/SKILL.md": SKILL.replace("name: add-thing", "name: other"),
+      }),
+      "every agent reads one copy",
+      "no `name: add-thing`",
+    );
+  });
+
+  it("catches a run book with no SKILL.md, and a skill folder with no run book", async () => {
+    const results = await run({
+      ...LINKED,
+      ".agents/skills/add-thing/SKILL.md": null,
+      ".claude/skills/gone/SKILL.md": SKILL,
+    });
+    fails(results, "every agent reads one copy", ".agents/skills/add-thing/SKILL.md is missing");
+    fails(results, "every agent reads one copy", ".claude/skills/gone has no run book");
   });
 });

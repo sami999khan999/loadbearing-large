@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "../client/import.js";
 import { useErrorMessage } from "../error/index.js";
 import { useMessages } from "../i18n/index.js";
 import {
@@ -6,7 +9,6 @@ import {
   Dialog,
   PlatformMutations,
   useApiClient,
-  useState,
   type WorkerProcessDto,
 } from "../import.js";
 
